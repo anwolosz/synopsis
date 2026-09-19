@@ -9,6 +9,7 @@ import NotFoundView from '@/views/NotFoundView.vue'
 import Section from '@/components/Section.vue'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 import { options } from '@/utils/options'
+import { dateToString } from '@/utils/date'
 
 const languageDefaultRedirect = (path : string) =>
   Object.keys(options).map(language => ({
@@ -69,7 +70,7 @@ const router = createRouter({
       path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/calendar/today`,
       name: 'today',
       redirect: (to) => {
-        const today = useSynopsisStore().date;
+        const today = dateToString(new Date());
         return {
           name: 'calendar',
           params: {
