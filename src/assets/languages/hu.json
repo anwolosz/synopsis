@@ -23,6 +23,11 @@
     "notFound": {
         "notFound": "Az oldal nem található"
     },
+    "translation": {
+        "loading": "A Biblia szövegének betöltése…",
+        "failed": "A kért bibliafordítást nem sikerült betölteni. Kérjük, próbálja újra.",
+        "retry": "Újra"
+    },
     "error": {
         "server": "A kért evangélium jelenleg nem elérhető.",
         "date": "Érvénytelen dátum. Kérjük, használja az YYYY-MM-DD formátumot."

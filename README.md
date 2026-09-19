@@ -7,6 +7,7 @@ Running on [synopticus.org](https://www.synopticus.org/).
 All help is welcome!
 
 The main field of upcoming development is adding new Gospel translations. See how to do it in commit [Add new translation](https://github.com/anwolosz/synopsis/commit/92a87e3fd6ee29f74109729fcfd058e175cb1182).
+Keep the menu metadata in `src/utils/translations.ts` and the choices in `src/utils/options.ts` in sync when adding a translation. Full Bible texts are fetched only when selected; application tests check the metadata against the translation files.
 <!-- Daily reading -->
 
 
@@ -36,4 +37,11 @@ npm run build
 
 ```sh
 npm run lint
+```
+
+### Run regression tests
+
+```sh
+npm test
+bash tests/test.sh
 ```

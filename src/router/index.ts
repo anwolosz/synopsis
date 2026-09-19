@@ -1,4 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, isNavigationFailure, NavigationFailureType } from 'vue-router'
+import type { RouteLocationNormalized } from 'vue-router'
+import type { SynopsisScheme } from '@/interfaces/synopsisInterface'
 import SynopsisView from '@/views/SynopsisView.vue'
 import IndexView from '@/views/IndexView.vue'
 import DateGospelView from '@/views/DateGospelView.vue'
@@ -9,6 +11,7 @@ import NotFoundView from '@/views/NotFoundView.vue'
 import Section from '@/components/Section.vue'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 import { options } from '@/utils/options'
+import { loadTranslation } from '@/utils/translations'
 
 const languageDefaultRedirect = (path : string) =>
   Object.keys(options).map(language => ({
@@ -26,7 +29,7 @@ const translationDefaultRedirect = (path : string) =>
 
 const languageOptionsRegex = `(${Object.keys(options).join("|")})`;
 const translationOptionsRegex = `(${Object.values(options).flat().join("|")})`;
-function defaultLanguage() {
+export function defaultLanguage() {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   if (timeZone === "Europe/Budapest") {
     return `/hu/${options.hu[0]}`
@@ -133,43 +136,59 @@ const router = createRouter({
   },
 })
 
-router.beforeEach(async (to, from, next) => {
-  
-  useSynopsisStore().setupLanguage(to.params.language)
-  let translations = []
-  for (let i = 0; i< useSynopsisStore().synopses.length; i++)
-  {
-    translations.push(useSynopsisStore().synopses[i].translation)
-  }
-  if (to.params.translation && !translations.includes(to.params.translation as string))
-  {
-    await useSynopsisStore().loadSynopsis((to.params.translation as string).toLowerCase())
-  }
-  useSynopsisStore().loadSynopses()
-  useSynopsisStore().setupTranslation(to.params.translation, options)
+let navigationId = 0
+const navigationSynopses = new WeakMap<RouteLocationNormalized, SynopsisScheme>()
+router.beforeEach(async (to) => {
+  const id = ++navigationId
+  const store = useSynopsisStore()
+  store.translationError = null
+  store.translationLoading = false
 
-  const requiresLanguage = to.matched.some((record) => {
-    return record.path.includes(`/:language${languageOptionsRegex}?`);
-  });
-  const requiresTranslation = to.matched.some((record) => {
-    return record.path.includes(`/:translation${translationOptionsRegex}?`);
-  });
+  const requiresLanguage = to.matched.some(record =>
+    record.path.includes(`/:language${languageOptionsRegex}?`))
+  const requiresTranslation = to.matched.some(record =>
+    record.path.includes(`/:translation${translationOptionsRegex}?`))
+  const language = ((to.params.language as string) || store.currentLanguage).toLowerCase()
+  const translation = ((to.params.translation as string) || store.currentTranslation || options[language][0]).toUpperCase()
   const params = { ...to.params }
-  if (requiresLanguage)
-  {
-    params.language = useSynopsisStore().currentLanguage
-  }
-  if (requiresTranslation)
-  {
-    params.translation = useSynopsisStore().currentTranslation
-  }
-
+  if (requiresLanguage) params.language = language
+  if (requiresTranslation) params.translation = translation
 
   if (params.language !== to.params.language || params.translation !== to.params.translation) {
-    next({ ...to, params: params });
-  } else {
-    next();
+    return { ...to, params }
   }
 
+  store.setupLanguage(language)
+  if (!requiresTranslation) return
+
+  try {
+    store.translationLoading = store.synopsis?.translation !== translation
+    const synopsis = await loadTranslation(translation)
+    if (id !== navigationId) return false
+    navigationSynopses.set(to, synopsis)
+  } catch {
+    if (id === navigationId) store.translationError = to.fullPath
+    return false
+  } finally {
+    if (id === navigationId) store.translationLoading = false
+  }
+})
+
+router.afterEach((to, from, failure) => {
+  const store = useSynopsisStore()
+  if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
+    // Returning to the current URL also cancels any unfinished translation change.
+    ++navigationId
+    store.translationLoading = false
+    store.translationError = null
+    store.setupLanguage(to.params.language)
+  }
+  const synopsis = navigationSynopses.get(to)
+  if (!failure && synopsis) {
+    // Commit only after navigation succeeds, so cancelled guards cannot change the text.
+    store.synopsis = synopsis
+    store.currentTranslation = synopsis.translation
+  }
+  navigationSynopses.delete(to)
 })
 export default router

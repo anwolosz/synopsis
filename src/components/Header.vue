@@ -1,10 +1,14 @@
 <script lang="ts">
 import { useSynopsisStore } from '@/stores/SynopsisStore'
+import globeIcon from 'bootstrap-icons/icons/globe2.svg?url'
+import bookIcon from 'bootstrap-icons/icons/book.svg?url'
 
 export default {
     data() {
         return {
             synopsisStore: useSynopsisStore(),
+            globeIcon,
+            bookIcon,
         }
     },
     methods: {
@@ -87,7 +91,7 @@ export default {
                         <button class="btn btn-sm btn-light border border-light-subtle dropdown-toggle"
                             data-bs-toggle="dropdown" aria-expanded="false">
                             <span class="align-middle me-2">{{ synopsisStore.currentLanguage.toUpperCase() }}</span>
-                            <i class="bi bi-globe2 fs-5 align-middle"></i>
+                            <img :src="globeIcon" width="20" height="20" alt="" class="align-middle">
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <template v-for="key in Object.keys(synopsisStore.dictionary)" :key="key">
@@ -101,13 +105,13 @@ export default {
                     <li class="nav-item dropdown">
                         <button class="btn btn-sm btn-light border border-light-subtle dropdown-toggle"
                             data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-book fs-5 align-middle"></i>
+                            <img :src="bookIcon" width="20" height="20" alt="" class="align-middle">
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
                                 <h6 class="dropdown-header">{{ synopsisStore.currentDictionary.menu.translations }}</h6>
                             </li>
-                            <template v-for="synopsis in synopsisStore.synopses" :key="synopsis.translation">
+                            <template v-for="synopsis in synopsisStore.translations" :key="synopsis.translation">
                                 <li>
                                     <a @click="synopsis.translation !== synopsisStore.currentTranslation ? synopsisStore.changeTranslation(synopsis.translation) : null"
                                         class="dropdown-item hoverable text-black d-flex justify-content-between"

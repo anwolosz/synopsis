@@ -23,6 +23,11 @@
     "notFound": {
         "notFound": "Not found"
     },
+    "translation": {
+        "loading": "Loading Bible text…",
+        "failed": "The requested Bible translation could not be loaded. Please try again.",
+        "retry": "Try again"
+    },
     "error": {
         "server": "The requested gospel is currently unavailable.",
         "date": "Invalid date. Please use the format YYYY-MM-DD."

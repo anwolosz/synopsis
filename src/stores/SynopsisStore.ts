@@ -1,20 +1,18 @@
-import { ref, onMounted, nextTick } from 'vue';
 import { defineStore } from 'pinia'
 import type { CitationScheme, PartScheme, SectionScheme, SynopsisScheme } from '@/interfaces/synopsisInterface'
 import type { DictionaryScheme } from '@/interfaces/dictionaryInterface'
 import router from '../router';
-import type { RouteLocationRaw } from 'vue-router';
+import type { RouteLocationRaw, RouteParamsRaw } from 'vue-router';
 
 import { fetchGospel, isValidDate} from '@/utils/calendarGospel';
 
 
-import synopsisSZIT from '@/assets/translations/szit.json'
-import synopsisESV from '@/assets/translations/esv.json'
 import dictionaryEn from '@/assets/languages/en.json'
 import dictionaryHu from '@/assets/languages/hu.json'
 import type { QuoteScheme } from '@/interfaces/dailyGospelInterface';
 import { ErrorCode } from '@/enums/ErrorCode';
 import { options } from '@/utils/options';
+import { translations } from '@/utils/translations';
 
 export const useSynopsisStore = defineStore('synopsis', {
     state: () => {
@@ -22,15 +20,14 @@ export const useSynopsisStore = defineStore('synopsis', {
             currentDictionary: dictionaryHu,
             currentLanguage: "hu",
             currentTranslation: "",
-            currentSynopsis: synopsisSZIT,
+            synopsis: null as SynopsisScheme | null,
+            translationLoading: false,
+            translationError: null as string | null,
             dictionary: {
                hu: dictionaryHu as DictionaryScheme,
                en: dictionaryEn as DictionaryScheme
             },
-            synopses: [
-                synopsisSZIT as SynopsisScheme,
-                synopsisESV as SynopsisScheme,
-            ],
+            translations,
             isLoading: false,
             date: new Date().toISOString().split('T')[0],
             color: null as null | string,
@@ -39,42 +36,33 @@ export const useSynopsisStore = defineStore('synopsis', {
             error: null as null | ErrorCode,
         }
     },
-    actions: {
-        loading(task: () => void) {
-                this.isLoading = true;
-                setTimeout(() => {
-                    task();
-                    this.isLoading = false;
-                }, 0);
+    getters: {
+        currentSynopsis(state): SynopsisScheme {
+            // Bible routes are only entered once their translation has loaded.
+            if (!state.synopsis) throw new Error('No translation has been loaded')
+            return state.synopsis
         },
+    },
+    actions: {
         changeLanguage(language: string) {
-            this.loading(() => 
-            {
-                for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                    if (this.currentLanguage !== language && this.synopses[synopsisIndex].language === language) {
-                        this.currentLanguage = language
-                        this.currentDictionary = this.dictionary[this.currentLanguage as keyof typeof this.dictionary]
-    
-                        this.currentSynopsis = this.synopses[synopsisIndex]
-                        this.currentTranslation = this.currentSynopsis.translation
-                        router.push({ name: router.currentRoute.value.name as string });
-                        return
-                    }
-                }
-            })
+            if (options[language]) {
+                return this.changeSelection(language, options[language][0])
+            }
         },
         changeTranslation(translation: string) {
-        this.loading(() => 
-            {
-                for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                    if (this.synopses[synopsisIndex].translation == translation) {
-                        this.currentSynopsis = this.synopses[synopsisIndex]
-                        this.currentTranslation = translation
-                        router.push({ name: router.currentRoute.value.name as string });
-                        return
-                    }
-                }
-            })
+            return this.changeSelection(this.currentLanguage, translation)
+        },
+        changeSelection(language: string, translation: string) {
+            const route = router.currentRoute.value
+            const name = !route.name || route.name === 'notFound' ? 'synopsis' : route.name
+            const params: RouteParamsRaw = { ...route.params, language }
+            if (name === 'synopsis' || route.params.translation) {
+                params.translation = translation
+            } else {
+                // Remember the selection on informational pages without downloading text.
+                this.currentTranslation = translation
+            }
+            return router.push({ name, params, hash: route.hash, query: route.query })
         },
         locateSection(id: string): SectionScheme {
             for (let i = 0; i < this.currentSynopsis.parts.length; i++) {
@@ -118,26 +106,9 @@ export const useSynopsisStore = defineStore('synopsis', {
             return match ? match[0] : verse
         },
         setupLanguage(language: string | string[]) {
-            for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                if (language === this.synopses[synopsisIndex].language) {
-                    this.currentDictionary = this.dictionary[language as keyof typeof this.dictionary]
-                    this.currentLanguage = language
-                    return
-                }
-            }
-        },
-        setupTranslation(translation: string | string[], options : { [key: string]: string[] }) {
-            if (!translation && !this.currentTranslation)
-            {
-                this.currentTranslation = options[this.currentLanguage][0]
-                return
-            }
-            for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                if (translation === this.synopses[synopsisIndex].translation) {
-                    this.currentTranslation = translation
-                    this.currentSynopsis = this.synopses[synopsisIndex]
-                    return
-                }
+            if (typeof language === 'string' && language in this.dictionary) {
+                this.currentLanguage = language
+                this.currentDictionary = this.dictionary[language as keyof typeof this.dictionary]
             }
         },
         getCitation(firstChapter: string, firstVerse: string, lastChapter: string, lastVerse: string) {
@@ -303,43 +274,6 @@ export const useSynopsisStore = defineStore('synopsis', {
                 }
 
                 return false;
-            }
-        },
-        getTranslationsList(){
-            const translationsToLoad : string[]  = Object.values(options)
-            .flat()
-            .map((value) => value);
-            return translationsToLoad
-        },
-        sortTranslations(){
-            const translations = this.getTranslationsList()
-            this.synopses.sort((a, b) => {
-                const indexA = translations.indexOf(a.translation);
-                const indexB = translations.indexOf(b.translation);
-                return (indexA === -1 ? Number.MAX_VALUE : indexA) - (indexB === -1 ? Number.MAX_VALUE : indexB);
-              });
-        },
-        async loadSynopsis(translation : string)
-        {
-            const synopsis = (await import(`@/assets/translations/${translation}.json`)).default;
-            this.synopses.push(synopsis)
-            this.sortTranslations()
-        },
-        async loadSynopses() {
-            const translationsToLoad = this.getTranslationsList()
-            if (this.synopses.length < translationsToLoad.length)
-            {
-                for (const path of translationsToLoad) {
-                    try {
-                    const translation = (await import(`@/assets/translations/${path.toLowerCase()}.json`)).default;
-                    if (!this.synopses.includes(translation)) {
-                        this.synopses.push(translation);
-                        this.sortTranslations()
-                    }
-                    } catch (error) {
-                    console.error(`Error loading translation from ${path.toLowerCase()}:`, error);
-                    }
-                }
             }
         },
     }

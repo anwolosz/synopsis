@@ -2,7 +2,8 @@ export interface DictionaryScheme {
     menu: MenuScheme,
     tooltips: TooltipsScheme,
     notFound: NotFoundScheme,
-    error: ErrorScheme
+    error: ErrorScheme,
+    translation: { loading: string, failed: string, retry: string }
 }
 
 interface MenuScheme {
@@ -36,5 +37,4 @@ interface ErrorScheme {
     server: string,
     date: string
 }
-
 
