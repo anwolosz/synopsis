@@ -76,7 +76,7 @@ export const useSynopsisStore = defineStore('synopsis', {
                 }
             })
         },
-        locateSection(id: string): SectionScheme {
+        locateSection(id: string): SectionScheme | undefined {
             for (let i = 0; i < this.currentSynopsis.parts.length; i++) {
                 const part = this.currentSynopsis.parts[i]
                 for (let j = 0; j < part.sections.length; j++) {
@@ -86,7 +86,6 @@ export const useSynopsisStore = defineStore('synopsis', {
                     }
                 }
             }
-            return this.currentSynopsis.parts[0].sections[0]
         },
         formatVerse(evangelist: string, chapter: string, verse: string): string {
             for (let i = 0; i < this.currentSynopsis.parts.length; i++) {

@@ -1,6 +1,7 @@
 <script lang="ts">
 import Citation from '@/components/Citation.vue'
 import FunctionButtons from '@/components/FunctionButtons.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 import type { CitationScheme, SectionScheme } from '@/interfaces/synopsisInterface';
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 
@@ -19,7 +20,8 @@ export default {
     },
     components: {
         Citation,
-        FunctionButtons
+        FunctionButtons,
+        NotFoundView
     },
     computed:
     {
@@ -38,8 +40,8 @@ export default {
 </style>
 
 <template>
-
-
+    <NotFoundView v-if="!section" />
+    <template v-else>
     <div class="scroll-margin row align-items-center mx-3 mt-1" :id="id">
         <div class="col-lg-2 col-md-12">
         </div>
@@ -64,5 +66,6 @@ export default {
             </div>
         </div>
         <hr class="d-lg-none">
+    </template>
     </template>
 </template>
