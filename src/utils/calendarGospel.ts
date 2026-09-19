@@ -1,10 +1,9 @@
-import type { GospelScheme, QuoteScheme } from "@/interfaces/dailyGospelInterface";
+import type { GospelScheme } from "@/interfaces/dailyGospelInterface";
+import { dateToString, stringToDate } from '@/utils/date';
 
-export async function fetchGospel(date: Date): Promise<GospelScheme> {
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
+export async function fetchGospel(date: string): Promise<GospelScheme> {
         try {
-          const response = await fetch(`https://www.synopticus.org/gospel-calendar/api.php?date=${date.getFullYear()}-${month}-${day}`);
+          const response = await fetch(`https://www.synopticus.org/gospel-calendar/api.php?date=${date}`);
           if (!response.ok) {
             throw new Error(`Error: ${response.status} - ${response.statusText}`);
           }
@@ -24,5 +23,5 @@ export function isValidDate(value : string) : boolean {
       return false;
   }
 
-  return true;
+  return dateToString(stringToDate(value)) === value;
 }

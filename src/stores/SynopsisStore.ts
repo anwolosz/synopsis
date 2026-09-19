@@ -6,6 +6,7 @@ import router from '../router';
 import type { RouteLocationRaw } from 'vue-router';
 
 import { fetchGospel, isValidDate} from '@/utils/calendarGospel';
+import { dateToString } from '@/utils/date';
 
 
 import synopsisSZIT from '@/assets/translations/szit.json'
@@ -32,7 +33,8 @@ export const useSynopsisStore = defineStore('synopsis', {
                 synopsisESV as SynopsisScheme,
             ],
             isLoading: false,
-            date: new Date().toISOString().split('T')[0],
+            date: dateToString(new Date()),
+            gospelRequestId: 0,
             color: null as null | string,
             dateGospel: null as null | QuoteScheme,
             dateGospelSections: [] as Array<string>,
@@ -167,17 +169,18 @@ export const useSynopsisStore = defineStore('synopsis', {
             }
         },
         async getGospel(date: string) : Promise<void> {
+            const requestId = ++this.gospelRequestId
+            this.dateGospel = null
+            this.dateGospelSections = []
+            this.color = null
+            this.error = null
+            this.isLoading = false
+
             if (!isValidDate(date))
             {
                 this.error = ErrorCode.DATE
                 return
             }
-            useSynopsisStore().error = null
-
-
-
-            
-
             // TODO: reduce try block length            
             try{
                 if ((router.currentRoute.value.name === "today") || router.currentRoute.value.name === "calendar")
@@ -185,19 +188,18 @@ export const useSynopsisStore = defineStore('synopsis', {
                     this.isLoading = true
                 }
 
-                const  gospelInfo = await fetchGospel(new Date(date));
+                const  gospelInfo = await fetchGospel(date);
+                if (requestId !== this.gospelRequestId) {
+                    return
+                }
                 const  gospel = gospelInfo.gospel
-                this.color = gospelInfo.color
-                this.date = date
-                this.dateGospelSections = []
+                const dateGospelSections: string[] = []
                 
-                this.isLoading = false
                 for (let i = 0; i<gospel.intervals.length; i++)
                 {
                     gospel.intervals[i].start.verse = this.formatVerse(gospel.evangelist, gospel.intervals[i].start.chapter, gospel.intervals[i].start.verse)
                     gospel.intervals[i].end.verse = this.formatVerse(gospel.evangelist, gospel.intervals[i].end.chapter, gospel.intervals[i].end.verse)
                 }
-                    this.dateGospel = gospel
                     // TODO: duplicated functions in isInQuote
                     const parseChapterVerse = (chapter: string, verse: string) => {
                     const chapterNumber = parseInt(chapter, 10);
@@ -245,9 +247,9 @@ export const useSynopsisStore = defineStore('synopsis', {
                                             && 
                                             compareChapterVerses(contentQuote, gospelEndQuote) <= 0  
                                             &&
-                                            !this.dateGospelSections.includes(section.id) 
+                                            !dateGospelSections.includes(section.id)
                                         ){
-                                            this.dateGospelSections.push(section.id)
+                                            dateGospelSections.push(section.id)
                                         }
                                     }
                                 }
@@ -255,10 +257,20 @@ export const useSynopsisStore = defineStore('synopsis', {
                         }
                     }
                 }
+                this.color = gospelInfo.color
+                this.date = date
+                this.dateGospel = gospel
+                this.dateGospelSections = dateGospelSections
             }
             catch (error) {
-                this.isLoading = false
-                this.error = ErrorCode.SERVER
+                if (requestId === this.gospelRequestId) {
+                    this.error = ErrorCode.SERVER
+                }
+            }
+            finally {
+                if (requestId === this.gospelRequestId) {
+                    this.isLoading = false
+                }
             }
         },
         //TODO: quote? what is citation, what is quote, what is verse?
