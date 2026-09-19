@@ -88,7 +88,8 @@ export const useSynopsisStore = defineStore('synopsis', {
             }
             return this.currentSynopsis.parts[0].sections[0]
         },
-        formatVerse(evangelist: string, chapter: string, verse: string): string {
+        formatVerse(evangelist: string, chapter: string, verse: string, boundary: 'start' | 'end' = 'start'): string {
+            let lastFragment: string | undefined
             for (let i = 0; i < this.currentSynopsis.parts.length; i++) {
                 const part : PartScheme = this.currentSynopsis.parts[i]
                 for (let j = 0; j < part.sections.length; j++) {
@@ -100,20 +101,23 @@ export const useSynopsisStore = defineStore('synopsis', {
                             const content = section[k].content;
                             for (let l = 0; l < content.length; l++)
                             {
-                                 // TODO: simple Lk 9,43 not working (in interval it's working properly)
                                 if (
                                     content[l].chapter == chapter  
                                     && (content[l].verse == verse
                                     || content[l].verse == verse + 'a'
                                     || content[l].verse == verse + 'b')
                                 ) {
-                                    return content[l].verse
+                                    if (boundary === 'start' || content[l].verse === verse) {
+                                        return content[l].verse
+                                    }
+                                    lastFragment = content[l].verse
                                 }
                             }
                         }
                     }
                 }
             }
+            if (lastFragment) return lastFragment
             const match = verse.match(/^\d+/); 
             return match ? match[0] : verse
         },
@@ -195,7 +199,7 @@ export const useSynopsisStore = defineStore('synopsis', {
                 for (let i = 0; i<gospel.intervals.length; i++)
                 {
                     gospel.intervals[i].start.verse = this.formatVerse(gospel.evangelist, gospel.intervals[i].start.chapter, gospel.intervals[i].start.verse)
-                    gospel.intervals[i].end.verse = this.formatVerse(gospel.evangelist, gospel.intervals[i].end.chapter, gospel.intervals[i].end.verse)
+                    gospel.intervals[i].end.verse = this.formatVerse(gospel.evangelist, gospel.intervals[i].end.chapter, gospel.intervals[i].end.verse, 'end')
                 }
                     this.dateGospel = gospel
                     // TODO: duplicated functions in isInQuote
