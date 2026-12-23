@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import SynopsisView from '@/views/SynopsisView.vue'
 import IndexView from '@/views/IndexView.vue'
-import DateGospelView from '@/views/DateGospelView.vue'
 import SourcesView from '@/views/SourcesView.vue'
 import AboutView from '@/views/AboutView.vue'
 import ContactView from '@/views/ContactView.vue'
@@ -9,6 +8,8 @@ import NotFoundView from '@/views/NotFoundView.vue'
 import Section from '@/components/Section.vue'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 import { options } from '@/utils/options'
+
+const DateGospelView = () => import('@/views/DateGospelView.vue')
 
 const languageDefaultRedirect = (path : string) =>
   Object.keys(options).map(language => ({
@@ -68,18 +69,8 @@ const router = createRouter({
     {
       path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/calendar/today`,
       name: 'today',
-      redirect: (to) => {
-        const today = useSynopsisStore().date;
-        return {
-          name: 'calendar',
-          params: {
-            language: to.params.language,
-            translation: to.params.translation,
-            date: today,
-          },
-        };
-      },
-    },    
+      component: DateGospelView
+    },
     {
       path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/calendar/:date`,
       name: 'calendar',

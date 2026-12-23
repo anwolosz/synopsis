@@ -1,5 +1,6 @@
 export interface DictionaryScheme {
     menu: MenuScheme,
+    calendar: CalendarScheme,
     tooltips: TooltipsScheme,
     notFound: NotFoundScheme,
     error: ErrorScheme
@@ -13,6 +14,17 @@ interface MenuScheme {
     contact: string,
     dailyGospel: string,
     translations: string
+}
+
+interface CalendarScheme {
+    chooseDate: string,
+    today: string,
+    cancel: string,
+    apply: string,
+    prevMonth: string,
+    nextMonth: string,
+    chooseMonth: string,
+    chooseYear: string
 }
 
 interface TooltipsScheme {

@@ -14,10 +14,12 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@vuepic/vue-datepicker": "^14.1.0",
     "bootstrap": "^5.3.2",
     "bootstrap-icons": "^1.11.3",
+    "date-fns": "^4.4.0",
     "pinia": "^2.1.7",
-    "vue": "^3.4.15",
+    "vue": "^3.5.48",
     "vue-router": "^4.2.5"
   },
   "devDependencies": {

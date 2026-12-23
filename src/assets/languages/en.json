@@ -8,6 +8,16 @@
         "dailyGospel": "Daily Gospel",
         "translations": "Translations"
     },
+    "calendar": {
+        "chooseDate": "Choose a date",
+        "today": "Today",
+        "cancel": "Cancel",
+        "apply": "Apply",
+        "prevMonth": "Previous month",
+        "nextMonth": "Next month",
+        "chooseMonth": "Choose a month",
+        "chooseYear": "Choose a year"
+    },
     "tooltips": {
         "share": "Copy share link",
         "location": "Copy share link in Synopsis",

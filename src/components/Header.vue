@@ -7,6 +7,15 @@ export default {
             synopsisStore: useSynopsisStore(),
         }
     },
+    computed: {
+        dailyGospelLink() {
+            const { currentLanguage, currentTranslation, selectedDate } = this.synopsisStore
+            const params = { language: currentLanguage, translation: currentTranslation }
+            return selectedDate
+                ? { name: 'calendar', params: { ...params, date: selectedDate } }
+                : { name: 'today', params }
+        }
+    },
     methods: {
         scrollToTop() {
             window.scrollTo({ top: 0 });
@@ -76,8 +85,7 @@ export default {
                         </router-link>
                     </li>
                     <li class="nav-item">
-                        <router-link :to="{ name: 'today' }"
-                            :class="$route.name == 'today' ? 'active' : ''" class="nav-link" aria-current="page">{{
+                        <router-link :to="dailyGospelLink" class="nav-link" active-class="active">{{
                     synopsisStore.currentDictionary.menu.dailyGospel }}
                         </router-link>
                     </li>

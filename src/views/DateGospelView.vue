@@ -1,55 +1,64 @@
-<script lang="ts">
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import Section from '@/components/Section.vue'
-import type { QuoteScheme } from '@/interfaces/dailyGospelInterface';
-import type { SectionScheme } from '@/interfaces/synopsisInterface';
-import { useSynopsisStore } from "@/stores/SynopsisStore"
+import ReadingDatePicker from '@/components/ReadingDatePicker.vue'
+import { useSynopsisStore } from '@/stores/SynopsisStore'
 import ErrorMessage from '@/components/ErrorMessage.vue'
 import Loader from '@/components/Loader.vue'
-import router from '../router';
-import { dateToString, stringToDate } from '@/utils/date';
+import { dateToString, stringToDate } from '@/utils/date'
+import { isValidDate } from '@/utils/calendarGospel'
 
-export default {
-    data() {
-        return {
-            synopsisStore: useSynopsisStore(),
-            selectedDate: "",
-        }
-    },
-    mounted()
-    {
-        this.selectedDate = this.$route.params.date as string;
-        this.synopsisStore.getGospel(this.$route.params.date as string)
-    },
-    beforeRouteUpdate(to)
-    {
-        this.synopsisStore.getGospel(to.params.date as string)
-        this.selectedDate = to.params.date as string
-    },
-    components: {
-        Section, Loader, ErrorMessage
-    },
-    methods: {
-        navigateDate() {
-            router.push({ name: "calendar", params: {date: this.selectedDate}});
-        },
-        shiftDate(n: number)
-        {
-            const date = stringToDate(this.selectedDate)
-            date.setDate(date.getDate() + n);
-            this.selectedDate = dateToString(date)
-            this.navigateDate()
-        },
-        navigateTomorrow()
-        {
-            this.shiftDate(1)
-        },
-        navigateYesterday()
-        {
-            this.shiftDate(-1)
-        }
+const route = useRoute()
+const router = useRouter()
+const synopsisStore = useSynopsisStore()
+const readingDate = ref('')
+
+watch(() => route.fullPath, (_, __, onCleanup) => {
+    if (route.name === 'calendar') {
+        const date = route.params.date as string
+        readingDate.value = date
+        if (isValidDate(date)) synopsisStore.selectedDate = date
+        return
     }
+    if (route.name !== 'today') return
+
+    // Only the live Today link follows midnight. Explicit calendar dates stay fixed.
+    synopsisStore.selectedDate = null
+    let timer: number
+    function syncToday() {
+        const now = new Date()
+        readingDate.value = dateToString(now)
+        window.clearTimeout(timer)
+        const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+        timer = window.setTimeout(syncToday, midnight.getTime() - now.getTime())
+    }
+
+    syncToday()
+    document.addEventListener('visibilitychange', syncToday)
+    window.addEventListener('focus', syncToday)
+    onCleanup(() => {
+        window.clearTimeout(timer)
+        document.removeEventListener('visibilitychange', syncToday)
+        window.removeEventListener('focus', syncToday)
+    })
+}, { immediate: true })
+
+// Changing from a fixed date to Today on the same day needs no second fetch.
+watch([readingDate, () => route.params.translation], ([date]) => {
+    if (route.name === 'calendar' || route.name === 'today') synopsisStore.getGospel(date)
+}, { immediate: true })
+
+function navigateDate(date: string, followToday = false) {
+    if (followToday) router.push({ name: 'today' })
+    else if (date !== readingDate.value) router.push({ name: 'calendar', params: { date } })
 }
 
+function shiftDate(days: number) {
+    const date = stringToDate(readingDate.value)
+    date.setDate(date.getDate() + days)
+    navigateDate(dateToString(date))
+}
 </script>
 
 <style scoped>
@@ -76,31 +85,30 @@ export default {
 
 
 <template>
-    <Loader v-if="synopsisStore.dateGospel === null && synopsisStore.error === null"/>
-    <ErrorMessage />
-    <template v-if="synopsisStore.dateGospel !== null">
-        <h1 class="text-center"><i class="bi bi-sun"></i></h1>
-        <div class="d-flex justify-content-center">
-            <button class="btn" @click="navigateYesterday()"
+    <h1 class="text-center">
+        <i class="bi bi-sun" aria-hidden="true"></i>
+        <span class="visually-hidden">{{ synopsisStore.currentDictionary.menu.dailyGospel }}</span>
+    </h1>
+    <div v-if="isValidDate(readingDate)" class="d-flex justify-content-center align-items-center gap-1">
+        <button type="button" class="btn" @click="shiftDate(-1)" :disabled="readingDate <= '1901-01-01'"
+            :aria-label="synopsisStore.currentDictionary.tooltips.previousDay"
             :title="synopsisStore.currentDictionary.tooltips.previousDay">
-                <i class="bi bi-chevron-left"></i>
-            </button>
-            <input type="date" class="form-control w-auto"
-            min="1901-01-01"
-            max="2100-12-31"
-            @input="navigateDate()"
-            v-model="selectedDate">
-            <button class="btn" @click="navigateTomorrow()"
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+        <ReadingDatePicker :key="route.fullPath" :date="readingDate" @apply="navigateDate" />
+        <button type="button" class="btn" @click="shiftDate(1)" :disabled="readingDate >= '2100-12-31'"
+            :aria-label="synopsisStore.currentDictionary.tooltips.nextDay"
             :title="synopsisStore.currentDictionary.tooltips.nextDay">
-                <i class="bi bi-chevron-right"></i>
-            </button>
-        </div>
-        <div class="d-flex justify-content-center" v-if="synopsisStore.color"
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+    </div>
+    <div v-if="synopsisStore.color && synopsisStore.error === null" class="d-flex justify-content-center"
         :title="synopsisStore.currentDictionary.tooltips.liturgicalColor">
-            <hr class="w-25 rounded-pill opacity-100" :class="synopsisStore.color">
-        </div>
-        
+        <hr class="w-25 rounded-pill opacity-100" :class="synopsisStore.color">
+    </div>
+    <Loader />
+    <ErrorMessage v-if="synopsisStore.error !== null" class="mt-3" />
+    <template v-else>
+        <Section v-for="id in synopsisStore.dateGospelSections" :id="id" :key="id" />
     </template>
-
-    <Section v-for="id in synopsisStore.dateGospelSections" :id="id" :key="id" />
 </template>

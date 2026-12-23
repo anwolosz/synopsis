@@ -1,5 +1,6 @@
 export function stringToDate(formattedDate: string) {
-    return new Date(formattedDate);
+    // Parse the calendar day locally, including across daylight-saving changes.
+    return new Date(`${formattedDate}T12:00:00`);
 }
 
 export function dateToString(date: Date)

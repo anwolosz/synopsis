@@ -8,6 +8,16 @@
         "dailyGospel": "Napi olvasmány",
         "translations": "Fordítások"
     },
+    "calendar": {
+        "chooseDate": "Dátum kiválasztása",
+        "today": "Ma",
+        "cancel": "Mégse",
+        "apply": "Rendben",
+        "prevMonth": "Előző hónap",
+        "nextMonth": "Következő hónap",
+        "chooseMonth": "Hónap kiválasztása",
+        "chooseYear": "Év kiválasztása"
+    },
     "tooltips": {
         "share": "Link másolása",
         "location": "Link másolása kontextusban",

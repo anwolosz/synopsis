@@ -6,6 +6,7 @@ import router from '../router';
 import type { RouteLocationRaw } from 'vue-router';
 
 import { fetchGospel, isValidDate} from '@/utils/calendarGospel';
+import { stringToDate } from '@/utils/date'
 
 
 import synopsisSZIT from '@/assets/translations/szit.json'
@@ -32,7 +33,8 @@ export const useSynopsisStore = defineStore('synopsis', {
                 synopsisESV as SynopsisScheme,
             ],
             isLoading: false,
-            date: new Date().toISOString().split('T')[0],
+            selectedDate: null as string | null, // null follows the local day
+            gospelRequest: 0,
             color: null as null | string,
             dateGospel: null as null | QuoteScheme,
             dateGospelSections: [] as Array<string>,
@@ -171,17 +173,14 @@ export const useSynopsisStore = defineStore('synopsis', {
             }
         },
         async getGospel(date: string) : Promise<void> {
+            const request = ++this.gospelRequest
             if (!isValidDate(date))
             {
+                this.isLoading = false
                 this.error = ErrorCode.DATE
                 return
             }
-            useSynopsisStore().error = null
-
-
-
-            
-
+            this.error = null
             // TODO: reduce try block length            
             try{
                 if ((router.currentRoute.value.name === "today") || router.currentRoute.value.name === "calendar")
@@ -189,10 +188,10 @@ export const useSynopsisStore = defineStore('synopsis', {
                     this.isLoading = true
                 }
 
-                const  gospelInfo = await fetchGospel(new Date(date));
+                const gospelInfo = await fetchGospel(stringToDate(date))
+                if (request !== this.gospelRequest) return
                 const  gospel = gospelInfo.gospel
                 this.color = gospelInfo.color
-                this.date = date
                 this.dateGospelSections = []
                 
                 this.isLoading = false
@@ -261,6 +260,7 @@ export const useSynopsisStore = defineStore('synopsis', {
                 }
             }
             catch (error) {
+                if (request !== this.gospelRequest) return
                 this.isLoading = false
                 this.error = ErrorCode.SERVER
             }
