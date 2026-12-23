@@ -59,7 +59,7 @@ export const useSynopsisStore = defineStore('synopsis', {
     
                         this.currentSynopsis = this.synopses[synopsisIndex]
                         this.currentTranslation = this.currentSynopsis.translation
-                        router.push({ name: router.currentRoute.value.name as string });
+                        this.navigateAfterSelection()
                         return
                     }
                 }
@@ -72,11 +72,23 @@ export const useSynopsisStore = defineStore('synopsis', {
                     if (this.synopses[synopsisIndex].translation == translation) {
                         this.currentSynopsis = this.synopses[synopsisIndex]
                         this.currentTranslation = translation
-                        router.push({ name: router.currentRoute.value.name as string });
+                        this.navigateAfterSelection()
                         return
                     }
                 }
             })
+        },
+        navigateAfterSelection() {
+            const route = router.currentRoute.value
+            if (route.name === 'search' || ((route.name === 'synopsis' || route.name === 'section') && route.query.verse)) {
+                router.push({
+                    name: 'search',
+                    params: { language: this.currentLanguage, translation: this.currentTranslation },
+                    query: { ...route.query, verse: undefined, page: undefined }
+                })
+                return
+            }
+            router.push({ name: route.name as string })
         },
         locateSection(id: string): SectionScheme | undefined {
             for (let i = 0; i < this.currentSynopsis.parts.length; i++) {
@@ -134,8 +146,8 @@ export const useSynopsisStore = defineStore('synopsis', {
         setupTranslation(translation: string | string[], options : { [key: string]: string[] }) {
             if (!translation && !this.currentTranslation)
             {
-                this.currentTranslation = options[this.currentLanguage][0]
-                return
+                // Header search also needs the default text on pages without a translation parameter.
+                translation = options[this.currentLanguage][0]
             }
             for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
                 if (translation === this.synopses[synopsisIndex].translation) {

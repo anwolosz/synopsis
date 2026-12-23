@@ -1,5 +1,7 @@
 <script lang="ts">
-import type { PropType } from 'vue';
+import { inject, type PropType } from 'vue'
+import { searchHighlights } from '@/stores/SearchStore'
+import SearchText from './SearchText.vue'
 import type { CitationScheme, SectionScheme, EvangelistsScheme } from '@/interfaces/synopsisInterface';
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 import { Redirection } from "@/enums/Redirection"
@@ -8,6 +10,10 @@ import toPrevious from "@/assets/redirect/toPrevious.json"
 import toNext from "@/assets/redirect/toNext.json"
 
 export default {
+  components: { SearchText },
+  setup() {
+    return { highlights: inject(searchHighlights, null) }
+  },
   data() {
     return {
       synopsisStore: useSynopsisStore(),
@@ -122,7 +128,9 @@ export default {
     <div class="card-body">
       <p>
         <template v-for="verse in citation?.content" :key="verse.chapter+','+verse.verse">
-          <span :class="spanClass(evangelist, verse.chapter, verse.verse)">{{ " " }}<sup class="text-secondary">{{ verse.verse }}</sup>{{ verse.text }}</span>
+          <span :class="spanClass(evangelist, verse.chapter, verse.verse)"
+            :data-search-target="highlights?.get(verse)?.target ? '' : undefined">{{ " " }}<sup class="text-secondary">{{ verse.verse }}</sup><SearchText
+              v-if="verse.text && highlights?.has(verse)" :text="verse.text" :ranges="highlights.get(verse)!.ranges" /><template v-else>{{ verse.text }}</template></span>
         </template>
       </p>
     </div>

@@ -6,7 +6,6 @@ import SourcesView from '@/views/SourcesView.vue'
 import AboutView from '@/views/AboutView.vue'
 import ContactView from '@/views/ContactView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
-import Section from '@/components/Section.vue'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 import { options } from '@/utils/options'
 
@@ -53,6 +52,13 @@ const router = createRouter({
     },
     ...languageDefaultRedirect('index'),
     ...translationDefaultRedirect('index'),
+    ...languageDefaultRedirect('search'),
+    ...translationDefaultRedirect('search'),
+    {
+      path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/search`,
+      name: 'search',
+      component: () => import('@/views/SearchView.vue')
+    },
     {
       path: `/:language${languageOptionsRegex}?/about`,
       name: 'about',
@@ -98,8 +104,8 @@ const router = createRouter({
     {
       path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/:id([1-9]|[1-9]\\d|[12]\\d{2}|3[0-5]\\d|36[0-7])`,
       name: 'section',
-      component: Section,
-      props: route => ({ id: route.params.id })
+      component: SynopsisView,
+      props: route => ({ sectionId: route.params.id })
     },
     {
       path: '/:param(.*)*',
@@ -107,7 +113,19 @@ const router = createRouter({
       component: NotFoundView
     },
   ],
-  scrollBehavior(to, from) {
+  scrollBehavior(to, from, savedPosition) {
+    if (to.name === 'search') {
+      if (savedPosition) return savedPosition
+      if (from.name !== 'search' || to.query.page !== from.query.page) return { top: 0 }
+      return false
+    }
+    if (to.name === 'synopsis' && to.query.verse && to.hash) {
+      const verse = document.querySelector('[data-search-target]')
+      if (verse) {
+        verse.scrollIntoView({ block: 'center', behavior: 'instant' })
+        return false
+      }
+    }
     if (to.hash) {
       const el = window.location.href.split("#")[1];
       if (el.length) {

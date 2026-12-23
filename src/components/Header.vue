@@ -1,7 +1,9 @@
 <script lang="ts">
 import { useSynopsisStore } from '@/stores/SynopsisStore'
+import HeaderSearch from './HeaderSearch.vue'
 
 export default {
+    components: { HeaderSearch },
     data() {
         return {
             synopsisStore: useSynopsisStore(),
@@ -26,6 +28,15 @@ export default {
 }
 </style>
 
+<style scoped>
+/* Keep the search visible beside the toggler when the navigation collapses. */
+@media (min-width: 992px) {
+    #navbarNav {
+        display: contents !important;
+    }
+}
+</style>
+
 <template>
     <nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top shadow-sm p-1">
         <div class="container-fluid">
@@ -36,12 +47,13 @@ export default {
                 <img src="/favicon.svg" alt="Szinopszis" width="33" height="33" class="d-block mx-auto">
             </router-link>
 
+            <HeaderSearch class="ms-auto me-2 order-lg-1" />
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav">
+                <ul class="navbar-nav flex-shrink-0">
                     <li class="nav-item">
                         <router-link
                             @click="scrollToTop"
@@ -82,7 +94,7 @@ export default {
                         </router-link>
                     </li>
                 </ul>
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                <ul class="navbar-nav order-lg-2 flex-shrink-0 mb-2 mb-lg-0">
                     <li class="nav-item dropdown">
                         <button class="btn btn-sm btn-light border border-light-subtle dropdown-toggle"
                             data-bs-toggle="dropdown" aria-expanded="false">

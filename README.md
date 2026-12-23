@@ -3,6 +3,10 @@ Website for the parallel Gospels of Matthew, Mark, Luke and John.
 
 Running on [synopticus.org](https://www.synopticus.org/).
 
+## Gospel search
+
+See the [search requirements and acceptance checks](docs/search-requirements.md) for header search, filters, ranking and passage navigation. Run `npm run test:search` to check the search engine.
+
 ## Contribution
 All help is welcome!
 
