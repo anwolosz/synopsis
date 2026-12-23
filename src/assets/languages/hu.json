@@ -8,6 +8,9 @@
         "dailyGospel": "Napi olvasmány",
         "translations": "Fordítások"
     },
+    "about": {
+        "lastUpdated": "Utolsó frissítés"
+    },
     "tooltips": {
         "share": "Link másolása",
         "location": "Link másolása kontextusban",
