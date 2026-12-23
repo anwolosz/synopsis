@@ -36,9 +36,7 @@ interface SearchLabels {
     whole: string
     accents: string
     filters: string
-    pagination: string
-    next: string
-    previous: string
+    loadMore: string
     close: string
 }
 

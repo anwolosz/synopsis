@@ -9,13 +9,12 @@ const props = defineProps<{
   results: SearchResults
   query: string
   options?: SearchOptions
-  start: number
   limit: number
 }>()
 defineEmits<{ suggest: [term: string] }>()
 const search = useSearchStore()
 const store = useSynopsisStore()
-const visible = computed(() => props.results.hits.slice(props.start, props.start + props.limit))
+const visible = computed(() => props.results.hits.slice(0, props.limit))
 </script>
 
 <template>

@@ -1,4 +1,5 @@
-import { createTextSearch, type SearchIndexData, type SearchOptions } from './search'
+import type { SearchIndexData, SearchOptions } from './search'
+import { createTextSearch } from './textSearch'
 
 type Request = SearchIndexData | { id: number, query: string, options: SearchOptions }
 let search: ReturnType<typeof createTextSearch>

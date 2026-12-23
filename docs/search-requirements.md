@@ -17,7 +17,9 @@ Use the language recorded on the selected Bible translation. The interface langu
 
 For example, selecting SZIT includes SZIT, KG, KNB and RUF by default. Selecting ESV includes English even when the interface is Hungarian. The filters can include any combination of available translations across languages. Never add a deselected translation back solely to give it priority.
 
-Changing the interface language or translation from the results or a highlighted passage returns to the first results page. Keep the query and explicit filters. When the reader has left the translation selection at its default, follow the newly selected translation's language.
+Changing the translation in the full synopsis or a standalone section keeps the reader there. Preserve the section, query and explicit filters. Center the matched verse in the full synopsis if it still matches, otherwise keep the section in view.
+
+Changing either selector on the results page returns to page one. Changing the interface language from a highlighted passage also returns to page one. Keep the query and explicit filters. When the translation filter is at its default, follow the selected translation's language.
 
 For text queries, rank matches in this order.
 
@@ -51,7 +53,7 @@ Match text case-insensitively while retaining the original characters for displa
 
 ## Search page and filters
 
-Keep the localized page heading visible throughout the search. Show **Keresés** before a query, a loading indicator while searching, and the total result count in parentheses when complete, including **Keresés (0)**. Count the whole result set across pages.
+Keep the localized page heading visible throughout the search. Show **Keresés** before a query, the default Bootstrap spinner while searching, and the total result count in parentheses when complete, including **Keresés (0)**. Count the whole result set across pages.
 
 Use a left-hand filter column on desktop. On mobile, put the **Szűrők** button beside the title and open the filter panel below it. The three category headings stay static. Keep all choices in single-column lists.
 
@@ -91,3 +93,4 @@ Run `npm run test:search` for the search regression suite and `npm run build` fo
 | Choose `mt5,3-12` with the default filters. | The current four Hungarian translations yield 40 results. Deselecting Matthew yields zero. |
 | Expand Hungarian and clear one translation. | The language checkbox becomes indeterminate. Closing and reopening the list preserves the selection. |
 | Search for `Názáret` and open the two links on the SZIT result for Matthew 2,23. | The main link centers the verse. The section link opens section 11. Both highlight `Názáret` and `Názáretinek`. |
+| Switch from SZIT to RUF after opening Matthew 2,23 from search. | The full synopsis stays at section 11 and highlights the RUF match. The standalone section stays open when changing translation there. |

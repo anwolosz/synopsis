@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { test } from 'node:test'
-import { createCatalog, createTextSearch } from '../src/utils/search.ts'
+import { createCatalog, passageHighlights } from '../src/utils/search.ts'
+import { createTextSearch } from '../src/utils/textSearch.ts'
+import { selectionLocation } from '../src/router/selection.ts'
 import { options } from '../src/utils/options.ts'
 
 const translations = new URL('../src/assets/translations/', import.meta.url)
@@ -220,4 +222,46 @@ test('every translation resolves its own book names and verse text', () => {
     const combined = all('"' + phrase + '"')
     assert.ok(combined.hits.some(hit => hit.verse.id === 'jn.3.16' && hit.verse.translation === translation.translation), file)
   }
+})
+
+test('switching translations keeps a reader on the same passage and preserves explicit filters', () => {
+  const query = { q: 'Názáret', verse: 'mt.2.23', translations: 'SZIT,RUF', gospel: 'mt' }
+  const params = { language: 'hu', translation: 'SZIT' }
+  const reader = { name: 'synopsis', params, query, hash: '#11' }
+  const section = { name: 'section', params: { ...params, id: '11' }, query, hash: '' }
+  for (const route of [reader, section]) {
+    assert.deepEqual(selectionLocation(route, 'hu', 'RUF'), {
+      ...route, params: { ...route.params, translation: 'RUF' }
+    })
+  }
+  const changed = selectionLocation(reader, 'en', 'SZIT')
+  assert.equal(changed.name, 'search')
+  assert.equal(changed.query.verse, undefined)
+  assert.equal(changed.query.q, query.q)
+})
+
+test('changing translation on a results page resets pagination and keeps the chosen scope', () => {
+  const params = { language: 'hu', translation: 'SZIT' }
+  for (const translations of [undefined, 'SZIT,RUF', 'all', 'none']) {
+    const query = { q: 'Jn 3', page: '3', translations, gospel: 'jn' }
+    const next = selectionLocation({ name: 'search', params, query, hash: '' }, 'hu', 'ESV')
+    assert.equal(next.name, 'search')
+    assert.equal(next.params.translation, 'ESV')
+    assert.equal(next.query.page, undefined)
+    assert.equal(next.query.translations, translations)
+    assert.equal(next.query.gospel, 'jn')
+    assert.equal(next.query.q, query.q)
+  }
+})
+
+test('highlights use the matching fragments and never leak into another translation', () => {
+  const joined = search('"Galileába ment s ott hirdette"')
+  const highlights = passageHighlights(joined, 'SZIT', 'mk.1.14')
+  assert.deepEqual([...highlights.values()].map(item => item.target), [true, false])
+  const text = [...highlights].map(([source, { ranges: [range] }]) => source.text.slice(range.start, range.end))
+  assert.equal(text.join(' '), 'Galileába ment, s ott hirdette')
+  assert.equal(passageHighlights(joined, 'ESV', 'mk.1.14').size, 0)
+  const range = all('mt5,3-12', { preferredTranslation: 'SZIT' })
+  assert.equal(range.hits.length, 40)
+  assert.equal(passageHighlights(range, 'RUF', 'mt.5.4').size, 10)
 })

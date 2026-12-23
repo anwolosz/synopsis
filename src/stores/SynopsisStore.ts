@@ -1,8 +1,8 @@
-import { ref, onMounted, nextTick } from 'vue';
 import { defineStore } from 'pinia'
 import type { CitationScheme, PartScheme, SectionScheme, SynopsisScheme } from '@/interfaces/synopsisInterface'
 import type { DictionaryScheme } from '@/interfaces/dictionaryInterface'
 import router from '../router';
+import { selectionLocation } from '@/router/selection'
 import type { RouteLocationRaw } from 'vue-router';
 
 import { fetchGospel, isValidDate} from '@/utils/calendarGospel';
@@ -15,7 +15,7 @@ import dictionaryEn from '@/assets/languages/en.json'
 import dictionaryHu from '@/assets/languages/hu.json'
 import type { QuoteScheme } from '@/interfaces/dailyGospelInterface';
 import { ErrorCode } from '@/enums/ErrorCode';
-import { options } from '@/utils/options';
+import { options, translationCodes } from '@/utils/options'
 
 export const useSynopsisStore = defineStore('synopsis', {
     state: () => {
@@ -23,7 +23,7 @@ export const useSynopsisStore = defineStore('synopsis', {
             currentDictionary: dictionaryHu,
             currentLanguage: "hu",
             currentTranslation: "",
-            currentSynopsis: synopsisSZIT,
+            currentSynopsis: synopsisSZIT as SynopsisScheme,
             dictionary: {
                hu: dictionaryHu as DictionaryScheme,
                en: dictionaryEn as DictionaryScheme
@@ -32,6 +32,7 @@ export const useSynopsisStore = defineStore('synopsis', {
                 synopsisSZIT as SynopsisScheme,
                 synopsisESV as SynopsisScheme,
             ],
+            translationLoad: null as Promise<SynopsisScheme[]> | null,
             isLoading: false,
             date: dateToString(new Date()),
             gospelRequestId: 0,
@@ -42,53 +43,17 @@ export const useSynopsisStore = defineStore('synopsis', {
         }
     },
     actions: {
-        loading(task: () => void) {
-                this.isLoading = true;
-                setTimeout(() => {
-                    task();
-                    this.isLoading = false;
-                }, 0);
-        },
         changeLanguage(language: string) {
-            this.loading(() => 
-            {
-                for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                    if (this.currentLanguage !== language && this.synopses[synopsisIndex].language === language) {
-                        this.currentLanguage = language
-                        this.currentDictionary = this.dictionary[this.currentLanguage as keyof typeof this.dictionary]
-    
-                        this.currentSynopsis = this.synopses[synopsisIndex]
-                        this.currentTranslation = this.currentSynopsis.translation
-                        this.navigateAfterSelection()
-                        return
-                    }
-                }
-            })
+            if (language !== this.currentLanguage) return this.changeSelection(options[language][0], language)
         },
-        changeTranslation(translation: string) {
-        this.loading(() => 
-            {
-                for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                    if (this.synopses[synopsisIndex].translation == translation) {
-                        this.currentSynopsis = this.synopses[synopsisIndex]
-                        this.currentTranslation = translation
-                        this.navigateAfterSelection()
-                        return
-                    }
-                }
-            })
-        },
-        navigateAfterSelection() {
+        async changeSelection(translation: string, language?: string) {
+            language ??= this.currentLanguage
             const route = router.currentRoute.value
-            if (route.name === 'search' || ((route.name === 'synopsis' || route.name === 'section') && route.query.verse)) {
-                router.push({
-                    name: 'search',
-                    params: { language: this.currentLanguage, translation: this.currentTranslation },
-                    query: { ...route.query, verse: undefined, page: undefined }
-                })
-                return
-            }
-            router.push({ name: route.name as string })
+            if (translation === this.currentTranslation && language === this.currentLanguage) return
+
+            // Pages such as About have no translation parameter for the guard to read.
+            if (!route.params.translation) await this.setupTranslation(translation)
+            return router.push(selectionLocation(route, language, translation))
         },
         locateSection(id: string): SectionScheme | undefined {
             for (let i = 0; i < this.currentSynopsis.parts.length; i++) {
@@ -135,27 +100,14 @@ export const useSynopsisStore = defineStore('synopsis', {
             return match ? match[0] : verse
         },
         setupLanguage(language: string | string[]) {
-            for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                if (language === this.synopses[synopsisIndex].language) {
-                    this.currentDictionary = this.dictionary[language as keyof typeof this.dictionary]
-                    this.currentLanguage = language
-                    return
-                }
-            }
+            if (typeof language !== 'string' || !(language in this.dictionary)) return
+            this.currentDictionary = this.dictionary[language as keyof typeof this.dictionary]
+            this.currentLanguage = language
         },
-        setupTranslation(translation: string | string[], options : { [key: string]: string[] }) {
-            if (!translation && !this.currentTranslation)
-            {
-                // Header search also needs the default text on pages without a translation parameter.
-                translation = options[this.currentLanguage][0]
-            }
-            for (let synopsisIndex = 0; synopsisIndex < this.synopses.length; synopsisIndex++) {
-                if (translation === this.synopses[synopsisIndex].translation) {
-                    this.currentTranslation = translation
-                    this.currentSynopsis = this.synopses[synopsisIndex]
-                    return
-                }
-            }
+        async setupTranslation(code: string) {
+            if (code === this.currentTranslation) return
+            this.currentSynopsis = await this.loadSynopsis(code)
+            this.currentTranslation = this.currentSynopsis.translation
         },
         getCitation(firstChapter: string, firstVerse: string, lastChapter: string, lastVerse: string) {
             const citation = firstChapter + "," + firstVerse
@@ -290,7 +242,7 @@ export const useSynopsisStore = defineStore('synopsis', {
         },
         //TODO: quote? what is citation, what is quote, what is verse?
         isQuoteInGospel(evangelist: string, chapter: string, verse: string){
-            let gospel = this.dateGospel
+            const gospel = this.dateGospel
             if (gospel && gospel.evangelist === evangelist)
             {       
                 const parseChapterVerse = (chapter: string, verse: string) => {
@@ -332,42 +284,24 @@ export const useSynopsisStore = defineStore('synopsis', {
                 return false;
             }
         },
-        getTranslationsList(){
-            const translationsToLoad : string[]  = Object.values(options)
-            .flat()
-            .map((value) => value);
-            return translationsToLoad
-        },
-        sortTranslations(){
-            const translations = this.getTranslationsList()
-            this.synopses.sort((a, b) => {
-                const indexA = translations.indexOf(a.translation);
-                const indexB = translations.indexOf(b.translation);
-                return (indexA === -1 ? Number.MAX_VALUE : indexA) - (indexB === -1 ? Number.MAX_VALUE : indexB);
-              });
-        },
-        async loadSynopsis(translation : string)
-        {
-            const synopsis = (await import(`@/assets/translations/${translation}.json`)).default;
-            this.synopses.push(synopsis)
-            this.sortTranslations()
-        },
-        async loadSynopses() {
-            const translationsToLoad = this.getTranslationsList()
-            if (this.synopses.length < translationsToLoad.length)
-            {
-                for (const path of translationsToLoad) {
-                    try {
-                    const translation = (await import(`@/assets/translations/${path.toLowerCase()}.json`)).default;
-                    if (!this.synopses.includes(translation)) {
-                        this.synopses.push(translation);
-                        this.sortTranslations()
-                    }
-                    } catch (error) {
-                    console.error(`Error loading translation from ${path.toLowerCase()}:`, error);
-                    }
-                }
+        async loadSynopsis(code: string): Promise<SynopsisScheme> {
+            const loaded = this.synopses.find(version => version.translation === code)
+            if (loaded) return loaded
+
+            const version = (await import(`../assets/translations/${code.toLowerCase()}.json`)).default
+            if (!this.synopses.includes(version)) {
+                this.synopses.push(version)
+                this.synopses.sort((a, b) => translationCodes.indexOf(a.translation) - translationCodes.indexOf(b.translation))
             }
+            return version
         },
+        loadSynopses() {
+            // The header and search share one ordered load. A failed request can be retried.
+            return this.translationLoad ??= Promise.all(translationCodes.map(code => this.loadSynopsis(code)))
+                .catch(error => {
+                    this.translationLoad = null
+                    throw error
+                })
+        }
     }
 })

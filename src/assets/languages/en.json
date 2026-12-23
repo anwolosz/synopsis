@@ -35,9 +35,7 @@
         "whole": "Whole words only",
         "accents": "Ignore missing accents",
         "filters": "Filters",
-        "pagination": "Search result pages",
-        "next": "Next",
-        "previous": "Previous",
+        "loadMore": "Load more",
         "close": "Close search"
     },
     "about": {

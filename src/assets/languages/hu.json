@@ -35,9 +35,7 @@
         "whole": "Csak teljes szavak",
         "accents": "Keresés ékezetek nélkül is",
         "filters": "Szűrők",
-        "pagination": "Találati oldalak",
-        "next": "Következő",
-        "previous": "Előző",
+        "loadMore": "További találatok",
         "close": "Keresés bezárása"
     },
     "about": {
