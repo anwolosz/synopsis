@@ -58,7 +58,8 @@ export default {
   computed: {
     spanClass() {
       return (evangelist: string, chapter:string, verse:string) => {
-        const isInDateGospel = this.synopsisStore.isQuoteInGospel(evangelist, chapter, verse);
+        const isInDateGospel = this.synopsisStore.dateGospel &&
+          this.synopsisStore.isQuoteInGospel(evangelist, chapter, verse);
         if (isInDateGospel) {
           return "bg-warning-subtle"
         }
