@@ -2,7 +2,7 @@ import MiniSearch from 'minisearch'
 import {
   fold, included, isQuoted, lower,
   type SearchDocument, type SearchIndexData, type SearchOptions, type TextRange, type TextResults
-} from './search.ts'
+} from './search'
 
 const words = /[\p{L}\p{M}\p{N}]+/gu
 const tokenize = (text: string) => text.match(words) ?? []
