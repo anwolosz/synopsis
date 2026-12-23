@@ -7,6 +7,7 @@ import ErrorMessage from '@/components/ErrorMessage.vue'
 import Loader from '@/components/Loader.vue'
 import router from '../router';
 import { dateToString, stringToDate } from '@/utils/date';
+import { isValidDate } from '@/utils/calendarGospel';
 
 export default {
     data() {
@@ -34,6 +35,9 @@ export default {
         },
         shiftDate(n: number)
         {
+            if (!isValidDate(this.selectedDate)) {
+                return
+            }
             const date = stringToDate(this.selectedDate)
             date.setDate(date.getDate() + n);
             this.selectedDate = dateToString(date)
@@ -78,7 +82,6 @@ export default {
 <template>
     <Loader v-if="synopsisStore.dateGospel === null && synopsisStore.error === null"/>
     <ErrorMessage />
-    <template v-if="synopsisStore.dateGospel !== null">
         <h1 class="text-center"><i class="bi bi-sun"></i></h1>
         <div class="d-flex justify-content-center">
             <button class="btn" @click="navigateYesterday()"
@@ -100,7 +103,6 @@ export default {
             <hr class="w-25 rounded-pill opacity-100" :class="synopsisStore.color">
         </div>
         
-    </template>
 
     <Section v-for="id in synopsisStore.dateGospelSections" :id="id" :key="id" />
 </template>

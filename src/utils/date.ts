@@ -1,5 +1,5 @@
 export function stringToDate(formattedDate: string) {
-    return new Date(formattedDate);
+    return new Date(`${formattedDate}T00:00:00`);
 }
 
 export function dateToString(date: Date)
@@ -9,4 +9,3 @@ export function dateToString(date: Date)
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
 }
-
