@@ -2,6 +2,7 @@
 import Citation from '@/components/Citation.vue'
 import FunctionButtons from '@/components/FunctionButtons.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
+import type { PropType } from 'vue'
 import type { CitationScheme, SectionScheme } from '@/interfaces/synopsisInterface';
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 
@@ -9,9 +10,9 @@ export default {
     props: {
         id: {
             type: String,
-            requested: true,
-            default: "0"
-        }
+            required: true
+        },
+        model: Object as PropType<SectionScheme>
     },
     data() {
         return {
@@ -26,7 +27,7 @@ export default {
     computed:
     {
         section() {
-            return this.synopsisStore.locateSection(this.id)
+            return this.model ?? this.synopsisStore.locateSection(this.id)
         }
     }
 }

@@ -99,7 +99,7 @@ const router = createRouter({
       path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/:id([1-9]|[1-9]\\d|[12]\\d{2}|3[0-5]\\d|36[0-7])`,
       name: 'section',
       component: Section,
-      props: true
+      props: route => ({ id: route.params.id })
     },
     {
       path: '/:param(.*)*',
@@ -136,7 +136,7 @@ const router = createRouter({
 router.beforeEach(async (to, from, next) => {
   
   useSynopsisStore().setupLanguage(to.params.language)
-  let translations = []
+  const translations = []
   for (let i = 0; i< useSynopsisStore().synopses.length; i++)
   {
     translations.push(useSynopsisStore().synopses[i].translation)
