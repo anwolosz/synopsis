@@ -1,5 +1,8 @@
 export interface DictionaryScheme {
     menu: MenuScheme,
+    about: {
+        lastUpdated: string
+    },
     tooltips: TooltipsScheme,
     notFound: NotFoundScheme,
     error: ErrorScheme

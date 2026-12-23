@@ -8,6 +8,9 @@
         "dailyGospel": "Daily Gospel",
         "translations": "Translations"
     },
+    "about": {
+        "lastUpdated": "Last updated"
+    },
     "tooltips": {
         "share": "Copy share link",
         "location": "Copy share link in Synopsis",
