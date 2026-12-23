@@ -42,7 +42,7 @@ export default {
       }
     },
     isValidHash(hash: string) {
-      return parseInt(hash) > 0 && parseInt(hash) < 368 && parseInt(hash) !== 361 && parseInt(hash) !== 362
+      return !!this.synopsisStore.locateSection(hash)
     }
   }
 }
