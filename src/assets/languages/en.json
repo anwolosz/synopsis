@@ -9,7 +9,9 @@
         "translations": "Translations"
     },
     "search": {
-        "placeholder": "Passage or words",
+        "quick": "Quick search",
+        "quickEmpty": "No results. Try another word or phrase.",
+        "placeholder": "Search the synopsis",
         "advanced": "Advanced search",
         "submit": "Search",
         "clear": "Clear search",

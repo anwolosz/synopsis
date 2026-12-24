@@ -1,3 +1,4 @@
+import { watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import SynopsisView from '@/views/SynopsisView.vue'
 import IndexView from '@/views/IndexView.vue'
@@ -7,6 +8,7 @@ import AboutView from '@/views/AboutView.vue'
 import ContactView from '@/views/ContactView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
+import { useSearchStore } from '@/stores/SearchStore'
 import { options, translationCodes } from '@/utils/options'
 
 const languageDefaultRedirect = (path : string) =>
@@ -115,8 +117,16 @@ const router = createRouter({
   ],
   scrollBehavior(to, from, savedPosition) {
     if (to.name === 'search') {
-      if (savedPosition) return savedPosition
-      if (from.name !== 'search' || (from.query.page && !to.query.page)) return { top: 0 }
+      if (savedPosition) {
+        const search = useSearchStore()
+        if (!savedPosition.top || !search.results.pending) return savedPosition
+        // Wait until the previous result list is tall enough to restore its scroll position.
+        return new Promise<typeof savedPosition | false>(resolve => {
+          watch(() => search.results, () => resolve(router.currentRoute.value === to ? savedPosition : false),
+            { once: true, flush: 'post' })
+        })
+      }
+      if (from.name !== 'search' || from.query.q !== to.query.q || (from.query.page && !to.query.page)) return { top: 0 }
       return false
     }
     // SynopsisView centers the selected passage once its highlights are rendered.

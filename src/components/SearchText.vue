@@ -13,6 +13,7 @@ defineProps<{ text: string, ranges: TextRange[] }>()
 
 <style scoped>
 mark {
-  background: linear-gradient(to top, rgba(var(--bs-primary-rgb), 0.24), transparent 50%);
+  background: linear-gradient(to top, rgba(var(--bs-primary-rgb), 0.24), transparent 70%);
+  text-decoration: underline 2px rgba(var(--bs-primary-rgb), 0.7);
 }
 </style>

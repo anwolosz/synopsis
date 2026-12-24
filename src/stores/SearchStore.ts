@@ -43,9 +43,10 @@ export const useSearchStore = defineStore('search', () => {
     ? store.currentSynopsis
     : store.synopses.find(version => version.translation === selected.value[0]) ?? store.currentSynopsis)
 
-  // A new header search starts in the open translation's language, even on a highlighted passage.
-  const headerOptions = computed<SearchOptions>(() => route.name === 'search'
-    ? options.value : { preferredTranslation: store.currentTranslation, mode: 'all', prefix: true, accents: true })
+  // Quick search always starts in the open translation's language with the default filters.
+  const headerOptions = computed<SearchOptions>(() => ({
+    preferredTranslation: store.currentTranslation, mode: 'all', prefix: true, accents: true
+  }))
 
   const client = createSearchClient(async () => (await store.loadSynopses()).map(source => toRaw(source)))
   onScopeDispose(client.stop)

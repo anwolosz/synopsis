@@ -10,6 +10,8 @@ export interface DictionaryScheme {
 }
 
 interface SearchLabels {
+    quick: string
+    quickEmpty: string
     placeholder: string
     advanced: string
     submit: string

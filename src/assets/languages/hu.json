@@ -9,7 +9,9 @@
         "translations": "Fordítások"
     },
     "search": {
-        "placeholder": "Igehely vagy szavak",
+        "quick": "Gyorskeresés",
+        "quickEmpty": "Nincs találat. Próbálj más szót vagy kifejezést.",
+        "placeholder": "Keresés a szinopszisban",
         "advanced": "Részletes keresés",
         "submit": "Keresés",
         "clear": "Keresés törlése",
