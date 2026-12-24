@@ -33,6 +33,7 @@ export const useSynopsisStore = defineStore('synopsis', {
                 synopsisESV as SynopsisScheme,
             ],
             translationLoad: null as Promise<SynopsisScheme[]> | null,
+            isChangingSelection: false,
             isLoading: false,
             date: dateToString(new Date()),
             gospelRequestId: 0,
@@ -53,7 +54,17 @@ export const useSynopsisStore = defineStore('synopsis', {
 
             // Pages such as About have no translation parameter for the guard to read.
             if (!route.params.translation) await this.setupTranslation(translation)
-            return router.push(selectionLocation(route, language, translation))
+            const destination = selectionLocation(route, language, translation)
+            if (route.name !== 'synopsis') return router.push(destination)
+
+            this.isChangingSelection = true
+            try {
+                // Let the browser paint the loader before rendering a cached translation.
+                await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
+                return await router.push(destination)
+            } finally {
+                this.isChangingSelection = false
+            }
         },
         locateSection(id: string): SectionScheme | undefined {
             for (let i = 0; i < this.currentSynopsis.parts.length; i++) {

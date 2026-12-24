@@ -80,6 +80,10 @@ function scrollToTop() {
 </template>
 
 <style scoped>
+.dropdown-menu {
+  --bs-dropdown-link-active-bg: var(--bs-gray-500);
+}
+
 @media (min-width: 992px) {
   #navbarNav { display: contents !important; }
 }

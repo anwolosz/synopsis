@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, provide, toRaw, watchPostEffect } from 'vue'
+import Loader from '@/components/Loader.vue'
 import Part from '@/components/Part.vue'
 import Section from '@/components/Section.vue'
 import { useSynopsisStore } from '@/stores/SynopsisStore'
@@ -33,6 +34,7 @@ const synopsis = computed(() => toRaw(store.currentSynopsis))
 <template>
   <Section v-if="sectionId" :id="sectionId" :model="toRaw(store.locateSection(sectionId))" />
   <template v-else>
+    <Loader v-if="store.isChangingSelection" />
     <h1 class="text-center display-1">{{ synopsis.heading }}</h1>
     <h2 class="text-center fs-6">{{ synopsis.subheading }}</h2>
     <Part v-for="part in synopsis.parts" :key="part.part_title" :part="part" />
