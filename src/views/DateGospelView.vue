@@ -80,7 +80,7 @@ export default {
 
 
 <template>
-    <Loader v-if="synopsisStore.dateGospel === null && synopsisStore.error === null"/>
+    <Loader v-if="synopsisStore.isLoading"/>
     <ErrorMessage />
         <h1 class="text-center"><i class="bi bi-sun"></i></h1>
         <div class="d-flex justify-content-center">

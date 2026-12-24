@@ -1,11 +1,43 @@
 export interface DictionaryScheme {
     menu: MenuScheme,
+    search: SearchLabels,
     about: {
         lastUpdated: string
     },
     tooltips: TooltipsScheme,
     notFound: NotFoundScheme,
     error: ErrorScheme
+}
+
+interface SearchLabels {
+    placeholder: string
+    advanced: string
+    submit: string
+    clear: string
+    results: string
+    result: string
+    seeAll: string
+    selectAll: string
+    selectSources: string
+    allTranslations: string
+    searching: string
+    failed: string
+    suggest: string
+    empty: string
+    invalid: string
+    missing: string
+    examples: string
+    evangelists: string
+    allGospels: string
+    match: string
+    all: string
+    any: string
+    phrase: string
+    whole: string
+    accents: string
+    filters: string
+    loadMore: string
+    close: string
 }
 
 interface MenuScheme {

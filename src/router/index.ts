@@ -6,9 +6,8 @@ import SourcesView from '@/views/SourcesView.vue'
 import AboutView from '@/views/AboutView.vue'
 import ContactView from '@/views/ContactView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
-import Section from '@/components/Section.vue'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
-import { options } from '@/utils/options'
+import { options, translationCodes } from '@/utils/options'
 
 const languageDefaultRedirect = (path : string) =>
   Object.keys(options).map(language => ({
@@ -25,7 +24,7 @@ const translationDefaultRedirect = (path : string) =>
   );
 
 const languageOptionsRegex = `(${Object.keys(options).join("|")})`;
-const translationOptionsRegex = `(${Object.values(options).flat().join("|")})`;
+const translationOptionsRegex = `(${translationCodes.join("|")})`;
 function defaultLanguage() {
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   if (timeZone === "Europe/Budapest") {
@@ -53,6 +52,13 @@ const router = createRouter({
     },
     ...languageDefaultRedirect('index'),
     ...translationDefaultRedirect('index'),
+    ...languageDefaultRedirect('search'),
+    ...translationDefaultRedirect('search'),
+    {
+      path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/search`,
+      name: 'search',
+      component: () => import('@/views/SearchView.vue')
+    },
     {
       path: `/:language${languageOptionsRegex}?/about`,
       name: 'about',
@@ -98,8 +104,8 @@ const router = createRouter({
     {
       path: `/:language${languageOptionsRegex}?/:translation${translationOptionsRegex}?/:id([1-9]|[1-9]\\d|[12]\\d{2}|3[0-5]\\d|36[0-7])`,
       name: 'section',
-      component: Section,
-      props: route => ({ id: route.params.id })
+      component: SynopsisView,
+      props: route => ({ sectionId: route.params.id })
     },
     {
       path: '/:param(.*)*',
@@ -107,7 +113,14 @@ const router = createRouter({
       component: NotFoundView
     },
   ],
-  scrollBehavior(to, from) {
+  scrollBehavior(to, from, savedPosition) {
+    if (to.name === 'search') {
+      if (savedPosition) return savedPosition
+      if (from.name !== 'search' || (from.query.page && !to.query.page)) return { top: 0 }
+      return false
+    }
+    // SynopsisView centers the selected passage once its highlights are rendered.
+    if (to.name === 'synopsis' && to.query.verse) return false
     if (to.hash) {
       const el = window.location.href.split("#")[1];
       if (el.length) {
@@ -133,43 +146,24 @@ const router = createRouter({
   },
 })
 
-router.beforeEach(async (to, from, next) => {
-  
-  useSynopsisStore().setupLanguage(to.params.language)
-  const translations = []
-  for (let i = 0; i< useSynopsisStore().synopses.length; i++)
-  {
-    translations.push(useSynopsisStore().synopses[i].translation)
-  }
-  if (to.params.translation && !translations.includes(to.params.translation as string))
-  {
-    await useSynopsisStore().loadSynopsis((to.params.translation as string).toLowerCase())
-  }
-  useSynopsisStore().loadSynopses()
-  useSynopsisStore().setupTranslation(to.params.translation, options)
+router.beforeEach(async to => {
+  const store = useSynopsisStore()
+  const { language, translation } = to.params
+  store.setupLanguage(language)
+  const code = typeof translation === 'string' && translation
+    ? translation
+    : store.currentTranslation || options[store.currentLanguage][0]
+  if (code !== store.currentTranslation) await store.setupTranslation(code)
+  if (!store.translationLoad) void store.loadSynopses().catch(console.error)
 
-  const requiresLanguage = to.matched.some((record) => {
-    return record.path.includes(`/:language${languageOptionsRegex}?`);
-  });
-  const requiresTranslation = to.matched.some((record) => {
-    return record.path.includes(`/:translation${translationOptionsRegex}?`);
-  });
+  // Fill optional path parameters without dropping search filters or the section hash.
+  const path = to.matched[0]?.path ?? ''
   const params = { ...to.params }
-  if (requiresLanguage)
-  {
-    params.language = useSynopsisStore().currentLanguage
+  if (path.includes('/:language')) params.language = store.currentLanguage
+  if (path.includes('/:translation')) params.translation = store.currentTranslation
+  if (to.name && (params.language !== language || params.translation !== translation)) {
+    return { name: to.name, params, query: to.query, hash: to.hash }
   }
-  if (requiresTranslation)
-  {
-    params.translation = useSynopsisStore().currentTranslation
-  }
-
-
-  if (params.language !== to.params.language || params.translation !== to.params.translation) {
-    next({ ...to, params: params });
-  } else {
-    next();
-  }
-
 })
+
 export default router
