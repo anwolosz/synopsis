@@ -4,10 +4,8 @@ type CurrentRoute = Pick<RouteLocationNormalizedLoaded, 'name' | 'params' | 'que
 
 export function selectionLocation(route: CurrentRoute, language: string, translation: string): RouteLocationRaw {
   const { name, params, query, hash } = route
-  const reader = name === 'synopsis' || name === 'section'
 
-  // Only an interface language change leaves a highlighted passage.
-  if (name === 'search' || (reader && query.verse && language !== params.language)) {
+  if (name === 'search') {
     return {
       name: 'search',
       params: { language, translation },
