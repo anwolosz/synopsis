@@ -127,6 +127,7 @@ export default {
       </template>
 
     </div>
+    <!-- TODO: verse.verse not good -->
     <div class="card-body">
       <p>
         <template v-for="verse in citation?.content" :key="verse.chapter+','+verse.verse">
