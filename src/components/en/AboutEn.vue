@@ -37,8 +37,11 @@ export default {
             These appear in text boxes that have bold frames and grey headers. The body texts listed beneath one another include all the verses of a given Gospel in order, without repetitions. (In the <router-link    :to="{ name: 'index' }">Index</router-link>, verses corresponding to body texts are highlighted in bold.)
         </li>
         <li>
-            <b>Parallel texts:</b>
-            These appear in text boxes that have thin frames and white headers. They are texts aligned in parallel with the body texts. (In the <router-link    :to="{ name: 'index' }">Index</router-link>, verses corresponding to parallel texts are not highlighted in bold.)
+            <b>Primary parallels</b> appear in thin-bordered boxes with white backgrounds.
+        </li>
+        <li>
+            <b>Secondary parallels</b> have a light blue background here and in the
+            <router-link :to="{ name: 'index' }">Index</router-link>.
         </li>
     </ul>
 

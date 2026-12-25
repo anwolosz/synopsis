@@ -77,8 +77,11 @@ export default {
 </script>
 
 <template>
-  <div class="card h-100" v-if="citation?.content" :class="{ 'shadow border-2 border-secondary bg-body-tertiary': citation.leading }">
-    <div class="card-header bg-white z-1" :class="{ 'bg-dark-subtle': citation.leading }">
+  <div class="card h-100" v-if="citation?.content" :class="{
+    'shadow border-2 border-secondary bg-body-tertiary': citation.leading,
+    'bg-primary-subtle': citation.secondary
+  }">
+    <div class="card-header z-1" :class="citation.leading ? 'bg-dark-subtle' : citation.secondary ? 'bg-primary-subtle' : 'bg-white'">
       {{ synopsisStore.currentSynopsis.evangelists[evangelist as keyof EvangelistsScheme] }} {{
     synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
       citation.content[citation.content.length - 1].chapter, citation.content[citation.content.length - 1].verse) }}
@@ -124,13 +127,15 @@ export default {
       </template>
 
     </div>
-    <!-- TODO: verse.verse not good -->
     <div class="card-body">
       <p>
         <template v-for="verse in citation?.content" :key="verse.chapter+','+verse.verse">
           <span :class="spanClass(evangelist, verse.chapter, verse.verse)"
-            :data-search-target="highlights?.get(verse)?.target ? '' : undefined">{{ " " }}<sup class="text-secondary">{{ verse.verse }}</sup><SearchText
-              v-if="verse.text && highlights?.has(verse)" :text="verse.text" :ranges="highlights.get(verse)!.ranges" /><template v-else>{{ verse.text }}</template></span>
+            :data-search-target="highlights?.get(verse)?.target ? '' : undefined">
+            {{ " " }}<sup class="text-secondary">{{ verse.verse }}</sup>
+            <SearchText v-if="verse.text && highlights?.has(verse)" :text="verse.text" :ranges="highlights.get(verse)!.ranges" />
+            <template v-else>{{ verse.text }}</template>
+          </span>
         </template>
       </p>
     </div>

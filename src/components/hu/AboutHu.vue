@@ -41,11 +41,11 @@ export default {
             a törzsszövegekhez tartozó versek vastag kiemeléssel szerepelnek.)
         </li>
         <li>
-            <b>Párhuzamos szövegek:</b>
-            vékony keretes, fehér fejléces szövegdobozban jelennek meg. A törzsszövegekkel párhuzamba állított szövegek.
-             (Az
-            <router-link    :to="{ name: 'index' }">Indexben</router-link>
-            a párhuzamos szövegekhez tartozó versek kiemelés nélkül szerepelnek.)
+            Az <b>elsődleges párhuzamok</b> vékony keretes, fehér hátterű szövegdobozban jelennek meg.
+        </li>
+        <li>
+            A <b>másodlagos párhuzamokat</b> világoskék háttér jelöli itt és az
+            <router-link :to="{ name: 'index' }">Indexben</router-link> is.
         </li>
     </ul>
 

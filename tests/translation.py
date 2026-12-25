@@ -208,6 +208,12 @@ class Translation:
                     rt[a]), f'Cut verse prefix failure in {self.get_name()}:\n{a}={rt[a]}\n{v} ={rt[v]}'
                 rt[b] = rt[v][(len(rt[a]) + 1):]
             elif b in rt and v in rt:
+                # Aland quotes the middle clause only in §§81 and 340.
+                # These excerpts do not have a complementary "a" fragment.
+                if str(b) in {'jn15,20b', 'mt27,26b', 'mk15,15b'}:
+                    assert rt[b] and f' {rt[b]} ' in f' {rt[v]} ', \
+                        f'Invalid excerpt {b} in {self.get_name()}: {rt[b]}'
+                    continue
                 assert rt[v].endswith(
                     rt[b]), f'Cut verse suffix failure in {self.get_name()}:\n{b}={rt[b]}\n{v} ={rt[v]}'
                 rt[a] = rt[v][: -(len(rt[b]) + 1)]
