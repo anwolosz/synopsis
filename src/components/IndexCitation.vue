@@ -20,8 +20,9 @@ export default {
 <template>
     <p v-for="(citation, index) in citations" :class="{
         'fw-bold': citation?.leading,
+        'bg-primary-subtle': citation?.secondary,
         'text-secondary fw-light': !citation
-    }" class="text-center m-1" :key="index">
+    }" class="text-center text-nowrap m-1" :key="index">
         {{ !citation ? "-" : synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
         citation.content[citation.content.length - 1].chapter, citation.content[citation.content.length - 1].verse) }}
     </p>
