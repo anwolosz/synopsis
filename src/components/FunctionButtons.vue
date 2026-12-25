@@ -39,10 +39,7 @@ export default {
 
 <template>
     <a v-if="inSynopsis"
-        @click="synopsisStore.pushToHistoryAndRedirect(
-            { name: 'synopsis', hash: '#' + id},
-            { name: 'section', params: {id: id } }
-        )">
+        @click="synopsisStore.navigateFromSection(id, { name: 'section', params: { id } })">
         <button type="button" class="float-right btn btn-light  btn-sm ms-1 mb-1"
             :title="synopsisStore.currentDictionary.tooltips.openSeparately">
             <i class="bi bi-arrow-up-right-square fs-6"></i>

@@ -3,7 +3,7 @@ import type { CitationScheme, PartScheme, SectionScheme, SynopsisScheme } from '
 import type { DictionaryScheme } from '@/interfaces/dictionaryInterface'
 import router from '../router';
 import { selectionLocation } from '@/router/selection'
-import type { RouteLocationRaw } from 'vue-router';
+import type { RouteLocationNamedRaw } from 'vue-router';
 
 import { fetchGospel, isValidDate} from '@/utils/calendarGospel';
 import { dateToString } from '@/utils/date';
@@ -130,13 +130,13 @@ export const useSynopsisStore = defineStore('synopsis', {
             }
             return citation
         },
-        pushToHistoryAndRedirect(pushToHistoryRoute: RouteLocationRaw, redirectRoute: RouteLocationRaw): void {
-            router.push(pushToHistoryRoute)
-            .then(
-              () => {
-                router.push(redirectRoute)
-              }
-            )
+        navigateFromSection(id: string, destination: RouteLocationNamedRaw) {
+            const route = router.currentRoute.value
+            // Record the source for Back without navigating and scrolling there first.
+            const source = route.path + '#' + id
+            if (source !== route.fullPath) router.options.history.push(source)
+            // After manual scrolling the address bar can already point at the destination.
+            return router.push({ ...destination, params: { ...route.params, ...destination.params }, force: true })
         },
         delayedRender(index: number, preRender: () => void) {
             preRender()

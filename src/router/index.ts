@@ -39,7 +39,7 @@ function defaultLanguage() {
 }
 
 function scrollToPassage(to: RouteLocationNormalized) {
-  const verse = document.querySelector('[data-search-target]')
+  const verse = to.query.verse ? document.querySelector('[data-search-target]') : null
   const target = verse ?? document.getElementById(to.hash.slice(1))
   if (!target) return
 
@@ -137,13 +137,13 @@ const router = createRouter({
     },
   ],
   async scrollBehavior(to, from, savedPosition) {
+    const isSynopsis = to.name === 'synopsis'
     // A different translation or language of the same passage is an in-place update.
     const samePassage = to.hash === from.hash && to.query.verse === from.query.verse && to.query.q === from.query.q
-    if (to.name === 'synopsis' && from.name === to.name && to.path !== from.path && samePassage) return false
+    if (isSynopsis && from.name === to.name && to.path !== from.path && samePassage) return false
 
-    const passage = to.name === 'synopsis' && to.query.verse
     // A direct link or a restored result list may still be waiting for the search worker.
-    if (passage || (to.name === 'search' && savedPosition?.top)) {
+    if ((isSynopsis && to.query.verse) || (to.name === 'search' && savedPosition?.top)) {
       const search = useSearchStore()
       if (search.results.pending) {
         await new Promise<void>(resolve => {
@@ -155,7 +155,7 @@ const router = createRouter({
       if (router.currentRoute.value !== to) return false
     }
 
-    if (passage) {
+    if (isSynopsis && (to.hash || to.query.verse)) {
       scrollToPassage(to)
       return false
     }

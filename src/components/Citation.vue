@@ -58,10 +58,7 @@ export default {
           redirectionSectionId = toNext[citation as keyof typeof toNext]
           break
       }
-      this.synopsisStore.pushToHistoryAndRedirect(
-        { name: "synopsis", hash: "#" + this.sectionId },
-        { name: "synopsis", hash: "#" + redirectionSectionId }
-      )
+      this.synopsisStore.navigateFromSection(this.sectionId, { name: 'synopsis', hash: '#' + redirectionSectionId })
     },
     isLastSection(evangelist: string) {
       return ((evangelist === 'mt' && this.sectionId === '364')
