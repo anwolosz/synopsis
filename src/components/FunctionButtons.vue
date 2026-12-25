@@ -3,6 +3,7 @@ import { useSynopsisStore } from "@/stores/SynopsisStore"
 
 export default {
     props: {
+        inSynopsis: Boolean,
         id: {
             type: String,
             requested: true,
@@ -37,28 +38,25 @@ export default {
 </script>
 
 <template>
-    <a v-if="$route.name === 'synopsis'"
-        @click="synopsisStore.pushToHistoryAndRedirect(
-            { name: 'synopsis', hash: '#' + id},
-            { name: 'section', params: {id: id } }
-        )">
+    <a v-if="inSynopsis"
+        @click="synopsisStore.navigateFromSection(id, { name: 'section', params: { id } })">
         <button type="button" class="float-right btn btn-light  btn-sm ms-1 mb-1"
             :title="synopsisStore.currentDictionary.tooltips.openSeparately">
             <i class="bi bi-arrow-up-right-square fs-6"></i>
         </button>
     </a>
-    <router-link v-if="$route.name === 'section' || $route.name === 'today' || $route.name === 'calendar'"
+    <router-link v-else
         :to="{ name: 'synopsis', hash: '#' + id }">
         <button type="button" class="float-right btn btn-light btn-sm ms-1 mb-1"
             :title="synopsisStore.currentDictionary.tooltips.openInSynopsis">
             <i class="bi bi-arrow-down-left-square fs-6"></i>
         </button>
     </router-link>
-    <button v-if="$route.name === 'synopsis'" @click="copyIdLink()" type="button"
+    <button v-if="inSynopsis" @click="copyIdLink()" type="button"
         class=" float-right btn btn-light btn-sm ms-1 mb-1" :title="synopsisStore.currentDictionary.tooltips.location">
         <i class="bi fs-6" :class="{ 'bi-link-45deg': !isIdCopied, 'bi-check': isIdCopied }"></i>
     </button>
-    <button v-if="$route.name === 'section' || $route.name === 'today' || $route.name === 'calendar'" @click="copyShareLink()" type="button"
+    <button v-else @click="copyShareLink()" type="button"
         class="float-right  btn btn-light btn-sm ms-1 mb-1" :title="synopsisStore.currentDictionary.tooltips.share">
         <i class="bi fs-6" :class="{ 'bi-link-45deg': !isShareCopied, 'bi-check': isShareCopied }"></i>
     </button>

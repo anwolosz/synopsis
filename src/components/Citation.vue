@@ -1,5 +1,5 @@
 <script lang="ts">
-import { inject, type PropType } from 'vue'
+import { computed, inject, type PropType } from 'vue'
 import { searchHighlights } from '@/stores/SearchStore'
 import SearchText from './SearchText.vue'
 import type { CitationScheme, SectionScheme, EvangelistsScheme } from '@/interfaces/synopsisInterface';
@@ -11,8 +11,17 @@ import toNext from "@/assets/redirect/toNext.json"
 
 export default {
   components: { SearchText },
-  setup() {
-    return { highlights: inject(searchHighlights, null) }
+  setup(props) {
+    const passage = inject(searchHighlights, null)
+    // Keep unrelated cards' computed value stable when the selected passage changes.
+    const highlights = computed(() => {
+      if (!props.citation?.leading) return undefined
+      const matches = passage?.value
+      return matches?.size && props.citation.content.some(verse => matches.has(verse))
+        ? matches
+        : undefined
+    })
+    return { highlights }
   },
   data() {
     return {
@@ -21,6 +30,7 @@ export default {
     }
   },
   props: {
+    inSynopsis: Boolean,
     evangelist: {
       type: String,
       required: true,
@@ -48,10 +58,7 @@ export default {
           redirectionSectionId = toNext[citation as keyof typeof toNext]
           break
       }
-      this.synopsisStore.pushToHistoryAndRedirect(
-        { name: "synopsis", hash: "#" + this.sectionId },
-        { name: "synopsis", hash: "#" + redirectionSectionId }
-      )
+      this.synopsisStore.navigateFromSection(this.sectionId, { name: 'synopsis', hash: '#' + redirectionSectionId })
     },
     isLastSection(evangelist: string) {
       return ((evangelist === 'mt' && this.sectionId === '364')
@@ -82,7 +89,7 @@ export default {
       {{ synopsisStore.currentSynopsis.evangelists[evangelist as keyof EvangelistsScheme] }} {{
     synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
       citation.content[citation.content.length - 1].chapter, citation.content[citation.content.length - 1].verse) }}
-      <template v-if="$route.name === 'synopsis'">
+      <template v-if="inSynopsis">
         <button v-if="!citation.leading"
           @click="redirectToCitation(redirection.TO_LEADING,
                     evangelist +

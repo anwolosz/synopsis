@@ -12,7 +12,8 @@ export default {
             type: String,
             required: true
         },
-        model: Object as PropType<SectionScheme>
+        model: Object as PropType<SectionScheme>,
+        inSynopsis: Boolean
     },
     data() {
         return {
@@ -53,7 +54,7 @@ export default {
             </h4>
         </div>
         <div class="col-lg-2 col-md-12 d-flex justify-content-center justify-content-lg-end">
-            <FunctionButtons :id="id" />
+            <FunctionButtons :id="id" :in-synopsis="inSynopsis" />
         </div>
     </div>
 
@@ -63,6 +64,7 @@ export default {
                 <Citation v-if="section[evangelist as keyof SectionScheme][index - 1] !== null"
                 :citation="section[evangelist as keyof SectionScheme][index - 1] as CitationScheme"
                 :evangelist="evangelist"
+                :in-synopsis="inSynopsis"
                 :section-id="id" />
             </div>
         </div>

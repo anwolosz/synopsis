@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import { Collapse } from 'bootstrap'
+import Collapse from 'bootstrap/js/dist/collapse'
 import { useSearchStore } from '@/stores/SearchStore'
 import SearchResults from './SearchResults.vue'
 
