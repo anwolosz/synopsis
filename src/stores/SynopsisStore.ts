@@ -61,7 +61,7 @@ export const useSynopsisStore = defineStore('synopsis', {
             try {
                 // Let the browser paint the loader before rendering a cached translation.
                 await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)))
-                return await router.push(destination)
+                return await router.replace(destination)
             } finally {
                 this.isChangingSelection = false
             }
