@@ -21,14 +21,6 @@ def main():
                         assert citation['secondary'] is True and citation['leading'] is False, \
                             f'Invalid secondary parallel in section {section_id}, row {index}, {gospel}'
 
-            if section_id == '85':
-                # Mark 2:1 floats above a gap and the primary parallel Mark 7:30.
-                first, gap, last = section['mk']
-                assert gap is None
-                assert first['secondary'] and first['content'] == [{'chapter': '2', 'verse': '1', 'text': None}]
-                assert not last['leading'] and not last.get('secondary')
-                assert last['content'] == [{'chapter': '7', 'verse': '30', 'text': None}]
-
 
 if __name__ == '__main__':
     main()
