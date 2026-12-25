@@ -1,20 +1,25 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import Section from '@/components/Section.vue'
 import type { PartScheme } from '@/interfaces/synopsisInterface'
 
 defineProps<{ part: PartScheme }>()
+
+// Only plain hashes need exact offsets. Search scrolls the matched verse into view.
+const route = useRoute()
+const deferSections = computed(() => !route.hash || !!route.query.verse)
 </script>
 
 <template>
-  <!-- Hash navigation needs exact section positions before the router scrolls. -->
-  <div :class="{ 'defer-sections': !$route.hash }">
+  <div :class="{ 'defer-sections': deferSections }">
     <div class="row">
       <h3 class="event text-center display-5 mt-5">
         {{ part.part_title }}
       </h3>
     </div>
     <div v-for="section in part.sections" :key="section.id" class="synopsis-section">
-      <Section :id="section.id" :model="section" />
+      <Section :id="section.id" :model="section" in-synopsis />
     </div>
   </div>
 </template>
