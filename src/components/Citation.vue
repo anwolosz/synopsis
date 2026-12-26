@@ -77,15 +77,14 @@ export default {
 </script>
 
 <template>
-  <div class="card h-100" v-if="citation?.content" :class="{
-    'shadow border-2 border-secondary bg-body-tertiary': citation.leading,
-    'bg-primary-subtle': citation.secondary
-  }">
-    <div class="card-header z-1" :class="citation.leading ? 'bg-dark-subtle' : citation.secondary ? 'bg-primary-subtle' : 'bg-white'">
-      {{ synopsisStore.currentSynopsis.evangelists[evangelist as keyof EvangelistsScheme] }} {{
-    synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
-      citation.content[citation.content.length - 1].chapter, citation.content[citation.content.length - 1].verse) }}
-      <template v-if="$route.name === 'synopsis'">
+  <div v-if="citation?.content" class="citation" :class="{ leading: citation.leading, secondary: citation.secondary }">
+    <div class="citation-header d-flex align-items-center justify-content-between gap-1">
+      <span>
+        {{ synopsisStore.currentSynopsis.evangelists[evangelist as keyof EvangelistsScheme] }} {{
+          synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
+            citation.content[citation.content.length - 1].chapter, citation.content[citation.content.length - 1].verse) }}
+      </span>
+      <div v-if="$route.name === 'synopsis'" class="d-flex flex-row-reverse">
         <button v-if="!citation.leading"
           @click="redirectToCitation(redirection.TO_LEADING,
                     evangelist +
@@ -95,9 +94,8 @@ export default {
                       citation.content[citation.content.length - 1].chapter,
                       citation.content[citation.content.length - 1].verse)
                     )"
-          type="button" class=" float-end btn  btn-sm py-0 m-0" :title="synopsisStore.currentDictionary.tooltips.jumpToMainText">
-
-          <i class="bi bi-compass fs-6 text-secondary"></i>
+          type="button" class="btn text-body-secondary" :title="synopsisStore.currentDictionary.tooltips.jumpToMainText">
+          <i class="bi bi-compass"></i>
         </button>
 
         <button v-if="citation.leading
@@ -109,8 +107,8 @@ export default {
                       citation.content[citation.content.length - 1].chapter,
                       citation.content[citation.content.length - 1].verse)
                     )"
-          type="button" class=" float-end btn  btn-sm py-0 m-0" :title="synopsisStore.currentDictionary.tooltips.nextMainText">
-          <i class="bi bi-arrow-down fs-6"></i>
+          type="button" class="btn" :title="synopsisStore.currentDictionary.tooltips.nextMainText">
+          <i class="bi bi-arrow-down"></i>
         </button>
         <button v-if="citation.leading && sectionId !== '1'"
                   @click="redirectToCitation(redirection.TO_PREVIOUS,
@@ -121,24 +119,74 @@ export default {
                       citation.content[citation.content.length - 1].chapter,
                       citation.content[citation.content.length - 1].verse)
                     )"
-          type="button" class=" float-end btn  btn-sm py-0 m-0" :title="synopsisStore.currentDictionary.tooltips.previousMainText">
-          <i class="bi bi-arrow-up fs-6"></i>
+          type="button" class="btn" :title="synopsisStore.currentDictionary.tooltips.previousMainText">
+          <i class="bi bi-arrow-up"></i>
         </button>
-      </template>
-
+      </div>
     </div>
     <!-- TODO: verse.verse not good -->
-    <div class="card-body">
-      <p>
-        <template v-for="verse in citation?.content" :key="verse.chapter+','+verse.verse">
-          <span :class="spanClass(evangelist, verse.chapter, verse.verse)"
-            :data-search-target="highlights?.get(verse)?.target ? '' : undefined">
-            {{ " " }}<sup class="text-secondary">{{ verse.verse }}</sup>
-            <SearchText v-if="verse.text && highlights?.has(verse)" :text="verse.text" :ranges="highlights.get(verse)!.ranges" />
-            <template v-else>{{ verse.text }}</template>
-          </span>
-        </template>
-      </p>
-    </div>
+    <p>
+      <template v-for="verse in citation.content" :key="verse.chapter+','+verse.verse">
+        <span :class="spanClass(evangelist, verse.chapter, verse.verse)"
+          :data-search-target="highlights?.get(verse)?.target ? '' : undefined">
+          {{ " " }}<sup class="text-secondary">{{ verse.verse }}</sup>
+          <SearchText v-if="verse.text && highlights?.has(verse)" :text="verse.text" :ranges="highlights.get(verse)!.ranges" />
+          <template v-else>{{ verse.text }}</template>
+        </span>
+      </template>
+    </p>
   </div>
 </template>
+
+<style scoped>
+.citation {
+  margin-bottom: .75rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+  overflow-wrap: anywhere;
+}
+.citation:not(.leading, .secondary) {
+  border-color: var(--bs-gray-500);
+}
+.citation-header {
+  min-height: 1.5rem;
+  padding-inline: .625rem .3125rem;
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.citation-header .btn {
+  --bs-btn-hover-bg: var(--bs-secondary-bg);
+  min-width: 1.625rem;
+  min-height: 1.5rem;
+  padding: 0;
+  font-size: .9375rem;
+  line-height: 1;
+}
+p {
+  margin: .1875rem 0 0;
+  padding: 0 .625rem .5rem;
+}
+.leading {
+  border-color: var(--bs-body-color);
+  background: var(--bs-tertiary-bg);
+}
+.leading .citation-header {
+  font-size: .9375rem;
+  font-weight: 700;
+}
+.secondary {
+  font-size: .9375rem;
+}
+.secondary .citation-header {
+  color: var(--bs-secondary-color);
+  font-weight: 400;
+}
+@media (max-width: 991.98px) {
+  .citation-header .btn {
+    min-width: 2rem;
+    min-height: 2rem;
+  }
+}
+</style>

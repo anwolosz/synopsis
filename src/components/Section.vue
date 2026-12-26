@@ -34,9 +34,12 @@ export default {
 
 </script>
 
-<style>
+<style scoped>
 .scroll-margin {
     scroll-margin-top: 60px;
+}
+.content {
+    --bs-gutter-x: .75rem;
 }
 </style>
 
@@ -58,8 +61,8 @@ export default {
     </div>
 
     <template v-for="index in section.mt.length" :key="index">
-        <div class="row content mx-3 mb-2">
-            <div class="col-lg-3 col-md-12 pb-3" v-for="evangelist in ['mt', 'mk', 'lk', 'jn']" :key="evangelist">
+        <div class="row content mx-3">
+            <div class="col-lg-3 col-md-12 d-grid" v-for="evangelist in ['mt', 'mk', 'lk', 'jn']" :key="evangelist">
                 <Citation v-if="section[evangelist as keyof SectionScheme][index - 1] !== null"
                 :citation="section[evangelist as keyof SectionScheme][index - 1] as CitationScheme"
                 :evangelist="evangelist"
