@@ -143,6 +143,7 @@ export default {
   margin-bottom: .75rem;
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-sm);
+  background: var(--bs-body-bg);
   overflow-wrap: anywhere;
 }
 .citation:not(.leading, .secondary) {
@@ -177,6 +178,7 @@ p {
   font-weight: 700;
 }
 .secondary {
+  background: transparent;
   font-size: .9375rem;
 }
 .secondary .citation-header {
