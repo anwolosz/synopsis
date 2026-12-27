@@ -34,18 +34,18 @@ export default {
     <ul>
         <li>
             <b>Törzsszövegek:</b>
-            vastag keretes, szürke fejléces szövegdobozban jelennek meg.
+            vastag keretes, sötét fejléces szövegdobozban jelennek meg.
             Az egymás alatt elhelyezkedő törzsszövegek egy-egy evangélium összes versét ismétlődések nélkül, sorrendben tartalmazzák.
             (Az
             <router-link    :to="{ name: 'index' }">Indexben</router-link>
             a törzsszövegekhez tartozó versek vastag kiemeléssel szerepelnek.)
         </li>
         <li>
-            Az <b>elsődleges párhuzamok</b> vékony keretes, fehér hátterű szövegdobozban jelennek meg.
+            Az <b>elsődleges párhuzamok</b> vékony keretes, világosszürke fejléces szövegdobozban jelennek meg.
         </li>
         <li>
-            A <b>másodlagos párhuzamokat</b> világoskék háttér jelöli itt és az
-            <router-link :to="{ name: 'index' }">Indexben</router-link> is.
+            A <b>másodlagos párhuzamok</b> vékony keretes, fehér fejléces szövegdobozban jelennek meg.
+            Az <router-link :to="{ name: 'index' }">Indexben</router-link> világosabb szürkével szerepelnek a hivatkozásaik.
         </li>
     </ul>
 

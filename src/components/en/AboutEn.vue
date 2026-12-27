@@ -34,13 +34,13 @@ export default {
     <ul>
         <li>
             <b>Body texts:</b>
-            These appear in text boxes that have bold frames and grey headers. The body texts listed beneath one another include all the verses of a given Gospel in order, without repetitions. (In the <router-link    :to="{ name: 'index' }">Index</router-link>, verses corresponding to body texts are highlighted in bold.)
+            These appear in text boxes that have bold frames and dark headers. The body texts listed beneath one another include all the verses of a given Gospel in order, without repetitions. (In the <router-link    :to="{ name: 'index' }">Index</router-link>, verses corresponding to body texts are highlighted in bold.)
         </li>
         <li>
-            <b>Primary parallels</b> appear in thin-bordered boxes with white backgrounds.
+            <b>Primary parallels</b> appear in thin-bordered boxes with light grey headers.
         </li>
         <li>
-            <b>Secondary parallels</b> have a light blue background here and in the
+            <b>Secondary parallels</b> appear in thin-bordered boxes with white headers. Their references appear in lighter grey in the
             <router-link :to="{ name: 'index' }">Index</router-link>.
         </li>
     </ul>
