@@ -1,14 +1,20 @@
-<script lang="ts">
-import { useSynopsisStore } from "@/stores/SynopsisStore"
+<script setup lang="ts">
+import AboutTextTypes from '@/components/AboutTextTypes.vue'
 
-export default {
-    data() {
-        return {
-            synopsisStore: useSynopsisStore()
-        };
+const textTypes = {
+    body: {
+        title: 'Törzsszövegek',
+        description: 'Az egyes evangéliumok teljes szövegét adják, eredeti sorrendben, ismétlés nélkül.'
+    },
+    primary: {
+        title: 'Elsődleges párhuzamok',
+        description: 'Szoros tartalmi vagy szövegszerű egyezést mutató evangéliumi szakaszok.'
+    },
+    secondary: {
+        title: 'Másodlagos párhuzamok',
+        description: 'Lazábban, kép vagy téma révén kapcsolódó evangéliumi szakaszok.'
     }
 }
-
 </script>
 
 <template>
@@ -31,23 +37,7 @@ export default {
     <h2 class="fs-3">
         Szövegtípusok
     </h2>
-    <ul>
-        <li>
-            <b>Törzsszövegek:</b>
-            vastag keretes, sötét fejléces szövegdobozban jelennek meg.
-            Az egymás alatt elhelyezkedő törzsszövegek egy-egy evangélium összes versét ismétlődések nélkül, sorrendben tartalmazzák.
-            (Az
-            <router-link    :to="{ name: 'index' }">Indexben</router-link>
-            a törzsszövegekhez tartozó versek vastag kiemeléssel szerepelnek.)
-        </li>
-        <li>
-            Az <b>elsődleges párhuzamok</b> vékony keretes, világosszürke fejléces szövegdobozban jelennek meg.
-        </li>
-        <li>
-            A <b>másodlagos párhuzamok</b> vékony keretes, fehér fejléces szövegdobozban jelennek meg.
-            Az <router-link :to="{ name: 'index' }">Indexben</router-link> világosabb szürkével szerepelnek a hivatkozásaik.
-        </li>
-    </ul>
+    <AboutTextTypes :types="textTypes" />
 
     <h2 class="fs-3">
         Jelmagyarázat

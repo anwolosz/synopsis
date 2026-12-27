@@ -1,14 +1,20 @@
-<script lang="ts">
-import { useSynopsisStore } from "@/stores/SynopsisStore"
+<script setup lang="ts">
+import AboutTextTypes from '@/components/AboutTextTypes.vue'
 
-export default {
-    data() {
-        return {
-            synopsisStore: useSynopsisStore()
-        };
+const textTypes = {
+    body: {
+        title: 'Body texts',
+        description: 'Together they give the full text of each Gospel in its original order, without repetition.'
+    },
+    primary: {
+        title: 'Primary parallels',
+        description: 'Gospel passages that closely match in content or wording.'
+    },
+    secondary: {
+        title: 'Secondary parallels',
+        description: 'Gospel passages linked more loosely by a shared image or theme.'
     }
 }
-
 </script>
 
 <template>
@@ -31,19 +37,7 @@ export default {
     <h2 class="fs-3">
         Text Types
     </h2>
-    <ul>
-        <li>
-            <b>Body texts:</b>
-            These appear in text boxes that have bold frames and dark headers. The body texts listed beneath one another include all the verses of a given Gospel in order, without repetitions. (In the <router-link    :to="{ name: 'index' }">Index</router-link>, verses corresponding to body texts are highlighted in bold.)
-        </li>
-        <li>
-            <b>Primary parallels</b> appear in thin-bordered boxes with light grey headers.
-        </li>
-        <li>
-            <b>Secondary parallels</b> appear in thin-bordered boxes with white headers. Their references appear in lighter grey in the
-            <router-link :to="{ name: 'index' }">Index</router-link>.
-        </li>
-    </ul>
+    <AboutTextTypes :types="textTypes" />
 
     <h2 class="fs-3">
         Explanation of symbols
