@@ -143,7 +143,7 @@ export default {
   margin-bottom: .75rem;
   border: var(--bs-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius-sm);
-  background: var(--bs-body-bg);
+  background: var(--bs-tertiary-bg);
   overflow-wrap: anywhere;
 }
 .citation:not(.leading, .secondary) {
@@ -153,7 +153,7 @@ export default {
   min-height: 1.5rem;
   padding-inline: .625rem .3125rem;
   font-size: .875rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
@@ -171,11 +171,25 @@ p {
 }
 .leading {
   border-color: var(--bs-body-color);
-  background: var(--bs-tertiary-bg);
+  box-shadow: 0 1px 3px rgba(var(--bs-dark-rgb), .26),
+    0 4px 8px -2px rgba(var(--bs-dark-rgb), .29);
 }
 .leading .citation-header {
+  --inner-radius: calc(var(--bs-border-radius-sm) - var(--bs-border-width));
+  border-radius: var(--inner-radius) var(--inner-radius) 0 0;
+  background: var(--bs-gray-400);
   font-size: .9375rem;
-  font-weight: 700;
+}
+.leading .citation-header .btn {
+  --bs-btn-hover-bg: var(--bs-gray-300);
+  color: inherit;
+}
+.leading .btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.leading sup.text-secondary {
+  color: var(--bs-gray-700) !important;
 }
 .secondary {
   background: transparent;
@@ -183,7 +197,6 @@ p {
 }
 .secondary .citation-header {
   color: var(--bs-secondary-color);
-  font-weight: 400;
 }
 @media (max-width: 991.98px) {
   .citation-header .btn {
