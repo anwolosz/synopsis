@@ -1,5 +1,5 @@
-import { watch } from 'vue'
-import { createRouter, createWebHistory } from 'vue-router'
+import { nextTick, watch } from 'vue'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import SynopsisView from '@/views/SynopsisView.vue'
 import IndexView from '@/views/IndexView.vue'
 import DateGospelView from '@/views/DateGospelView.vue'
@@ -36,6 +36,27 @@ function defaultLanguage() {
     return "/en/BT"
   }
   return `/en/${options.en[0]}`
+}
+
+function scrollToPassage(to: RouteLocationNormalized) {
+  const verse = to.query.verse ? document.querySelector('[data-search-target]') : null
+  const target = verse ?? document.getElementById(to.hash.slice(1))
+  if (!target) return
+
+  const align = () => target.scrollIntoView({ block: verse ? 'center' : 'start', behavior: 'instant' })
+  align()
+
+  // Nearby sections replace their estimated heights after the jump. Keep the
+  // passage aligned until a full frame passes without a change in page height.
+  let frame = 0
+  new ResizeObserver((_, observer) => {
+    if (router.currentRoute.value !== to) return observer.disconnect()
+    align()
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => observer.disconnect())
+    })
+  }).observe(document.body)
 }
 
 const router = createRouter({
@@ -115,44 +136,40 @@ const router = createRouter({
       component: NotFoundView
     },
   ],
-  scrollBehavior(to, from, savedPosition) {
-    if (to.name === 'search') {
-      if (savedPosition) {
-        const search = useSearchStore()
-        if (!savedPosition.top || !search.results.pending) return savedPosition
-        // Wait until the previous result list is tall enough to restore its scroll position.
-        return new Promise<typeof savedPosition | false>(resolve => {
-          watch(() => search.results, () => resolve(router.currentRoute.value === to ? savedPosition : false),
-            { once: true, flush: 'post' })
+  async scrollBehavior(to, from, savedPosition) {
+    const isSynopsis = to.name === 'synopsis'
+    // A different translation or language of the same passage is an in-place update.
+    const samePassage = to.hash === from.hash && to.query.verse === from.query.verse && to.query.q === from.query.q
+    if (isSynopsis && from.name === to.name && to.path !== from.path && samePassage) return false
+
+    // A direct link or a restored result list may still be waiting for the search worker.
+    if ((isSynopsis && to.query.verse) || (to.name === 'search' && savedPosition?.top)) {
+      const search = useSearchStore()
+      if (search.results.pending) {
+        await new Promise<void>(resolve => {
+          watch(() => search.results, () => resolve(), { once: true, flush: 'post' })
         })
       }
+      // A cached header result can already be ready while Vue is still rendering its highlight.
+      await nextTick()
+      if (router.currentRoute.value !== to) return false
+    }
+
+    if (isSynopsis && (to.hash || to.query.verse)) {
+      scrollToPassage(to)
+      return false
+    }
+    if (to.name === 'search') {
+      if (savedPosition) return savedPosition
       if (from.name !== 'search' || from.query.q !== to.query.q || (from.query.page && !to.query.page)) return { top: 0 }
       return false
     }
-    // SynopsisView centers the selected passage once its highlights are rendered.
-    if (to.name === 'synopsis' && to.query.verse) return false
     if (to.hash) {
-      const el = window.location.href.split("#")[1];
-      if (el.length) {
-        const element = document.getElementById(el);
-        if (element) {
-          const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-
-          const offset = 60;
-          window.scrollTo({
-            top: elementPosition - offset,
-            behavior: 'smooth'
-          });
-          return
-        }
-      }
+      document.getElementById(to.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' })
+      return false
     }
 
-    if (to.name !== from.name) {
-      setTimeout(() => {
-        window.scrollTo(0, 0);
-      }, 0);
-    }
+    if (to.name !== from.name) return { top: 0 }
   },
 })
 

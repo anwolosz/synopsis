@@ -1,5 +1,5 @@
 import "bootstrap/dist/css/bootstrap.min.css"
-import "bootstrap"
+import "bootstrap/js/dist/dropdown"
 import "bootstrap-icons/font/bootstrap-icons.css";
 
 import { createApp } from 'vue'
