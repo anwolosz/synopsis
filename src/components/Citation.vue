@@ -84,8 +84,13 @@ export default {
 </script>
 
 <template>
-  <div v-if="citation?.content" class="citation" :class="{ leading: citation.leading, secondary: citation.secondary }">
-    <div class="citation-header d-flex align-items-center justify-content-between gap-1">
+  <div v-if="citation?.content" class="citation mb-2 border rounded-1" :class="{
+    'leading bg-body-tertiary border-dark': citation.leading,
+    'bg-body-tertiary border-secondary border-opacity-50': !citation.leading && !citation.secondary,
+    'secondary bg-transparent': citation.secondary
+  }">
+    <div class="citation-header d-flex align-items-center justify-content-between gap-1 ps-2 pe-1 fw-normal lh-sm"
+      :class="{ 'rounded-top-1': citation.leading, small: !citation.leading, 'text-body-secondary': citation.secondary }">
       <span>
         {{ synopsisStore.currentSynopsis.evangelists[evangelist as keyof EvangelistsScheme] }} {{
           synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
@@ -101,7 +106,7 @@ export default {
                       citation.content[citation.content.length - 1].chapter,
                       citation.content[citation.content.length - 1].verse)
                     )"
-          type="button" class="btn text-body-secondary" :title="synopsisStore.currentDictionary.tooltips.jumpToMainText">
+          type="button" class="btn p-0 lh-1 text-body-secondary" :title="synopsisStore.currentDictionary.tooltips.jumpToMainText">
           <i class="bi bi-compass"></i>
         </button>
 
@@ -114,7 +119,7 @@ export default {
                       citation.content[citation.content.length - 1].chapter,
                       citation.content[citation.content.length - 1].verse)
                     )"
-          type="button" class="btn" :title="synopsisStore.currentDictionary.tooltips.nextMainText">
+          type="button" class="btn p-0 lh-1" :title="synopsisStore.currentDictionary.tooltips.nextMainText">
           <i class="bi bi-arrow-down"></i>
         </button>
         <button v-if="citation.leading && sectionId !== '1'"
@@ -126,13 +131,13 @@ export default {
                       citation.content[citation.content.length - 1].chapter,
                       citation.content[citation.content.length - 1].verse)
                     )"
-          type="button" class="btn" :title="synopsisStore.currentDictionary.tooltips.previousMainText">
+          type="button" class="btn p-0 lh-1" :title="synopsisStore.currentDictionary.tooltips.previousMainText">
           <i class="bi bi-arrow-up"></i>
         </button>
       </div>
     </div>
     <!-- TODO: verse.verse not good -->
-    <p>
+    <p class="mt-1 mb-0 px-2 pb-2">
       <template v-for="verse in citation.content" :key="verse.chapter+','+verse.verse">
         <span :class="spanClass(evangelist, verse.chapter, verse.verse)"
           :data-search-target="highlights?.get(verse)?.target ? '' : undefined">
@@ -147,49 +152,31 @@ export default {
 
 <style scoped>
 .citation {
-  margin-bottom: .75rem;
-  border: var(--bs-border-width) solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius-sm);
-  background: var(--bs-tertiary-bg);
   overflow-wrap: anywhere;
-}
-.citation:not(.leading, .secondary) {
-  border-color: var(--bs-gray-500);
 }
 .citation-header {
   min-height: 1.5rem;
-  padding-inline: .625rem .3125rem;
-  font-size: .875rem;
-  font-weight: 400;
-  line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
-.citation-header .btn {
+.leading .citation-header,
+.secondary p,
+.btn {
+  font-size: .9375rem;
+}
+.btn {
   --bs-btn-hover-bg: var(--bs-secondary-bg);
   min-width: 1.625rem;
   min-height: 1.5rem;
-  padding: 0;
-  font-size: .9375rem;
-  line-height: 1;
-}
-p {
-  margin: .1875rem 0 0;
-  padding: 0 .625rem .5rem;
 }
 .leading {
-  border-color: var(--bs-body-color);
   box-shadow: 0 1px 3px rgba(var(--bs-dark-rgb), .26),
     0 4px 8px -2px rgba(var(--bs-dark-rgb), .29);
 }
 .leading .citation-header {
-  --inner-radius: calc(var(--bs-border-radius-sm) - var(--bs-border-width));
-  border-radius: var(--inner-radius) var(--inner-radius) 0 0;
   background: var(--bs-gray-400);
-  font-size: .9375rem;
 }
-.leading .citation-header .btn {
+.leading .btn {
   --bs-btn-hover-bg: var(--bs-gray-300);
-  color: inherit;
 }
 .leading .btn:focus-visible {
   outline: 2px solid currentColor;
@@ -198,15 +185,8 @@ p {
 .leading sup.text-secondary {
   color: var(--bs-gray-700) !important;
 }
-.secondary {
-  background: transparent;
-  font-size: .9375rem;
-}
-.secondary .citation-header {
-  color: var(--bs-secondary-color);
-}
 @media (max-width: 991.98px) {
-  .citation-header .btn {
+  .btn {
     min-width: 2rem;
     min-height: 2rem;
   }
