@@ -43,21 +43,12 @@ const example = computed(() => {
     </div>
   </div>
 
-  <section v-if="example" class="mb-3">
-    <h3 class="fs-6 text-center">
-      <RouterLink :to="{ name: 'section', params: { language: store.currentLanguage, translation: store.currentTranslation, id: example.section.id } }"
-        class="link-dark link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">
-        {{ example.section.id }}. {{ example.section.section_title }}
-        <i class="bi bi-arrow-up-right-square ms-1 small" aria-hidden="true"></i>
-      </RouterLink>
-    </h3>
-    <div class="row row-cols-1 row-cols-md-3 gx-3">
-      <div v-for="{ role, evangelist, citation } in example.passages" :key="role" class="d-grid" role="group" :aria-labelledby="role">
-        <span class="small fw-semibold mb-1 d-md-none" aria-hidden="true">{{ types[role].title }}</span>
-        <Citation :section-id="example.section.id" :evangelist="evangelist" :citation="citation" />
-      </div>
+  <div v-if="example" class="row row-cols-1 row-cols-md-3 gx-3 mb-3">
+    <div v-for="{ role, evangelist, citation } in example.passages" :key="role" class="d-grid" role="group" :aria-labelledby="role">
+      <span class="small fw-semibold mb-1 d-md-none" aria-hidden="true">{{ types[role].title }}</span>
+      <Citation :section-id="example.section.id" :evangelist="evangelist" :citation="citation" />
     </div>
-  </section>
+  </div>
 </template>
 
 <style scoped>
