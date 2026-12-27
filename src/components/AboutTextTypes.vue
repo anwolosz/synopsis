@@ -44,15 +44,11 @@ const example = computed(() => {
   </div>
 
   <section v-if="example" class="mb-3">
-    <h3 class="example-title d-flex align-items-center gap-2 gap-md-3 text-center">
-      <RouterLink
-        :to="{
-          name: 'section',
-          params: { language: store.currentLanguage, translation: store.currentTranslation, id: example.section.id }
-        }"
-        class="link-dark link-offset-2 link-underline-opacity-0 link-underline-opacity-100-hover">
+    <h3 class="fs-6 text-center">
+      <RouterLink :to="{ name: 'section', params: { language: store.currentLanguage, translation: store.currentTranslation, id: example.section.id } }"
+        class="link-dark link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover">
         {{ example.section.id }}. {{ example.section.section_title }}
-        <i class="bi bi-arrow-up-right-square ms-1 small opacity-75" aria-hidden="true"></i>
+        <i class="bi bi-arrow-up-right-square ms-1 small" aria-hidden="true"></i>
       </RouterLink>
     </h3>
     <div class="row row-cols-1 row-cols-md-3 gx-3">
@@ -67,22 +63,5 @@ const example = computed(() => {
 <style scoped>
 .type-title {
   font-size: clamp(1.125rem, 2vw, 1.25rem);
-}
-
-.example-title {
-  margin-bottom: .875rem;
-  font-size: 1.0625rem;
-  font-weight: 550;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.example-title::before,
-.example-title::after {
-  content: "";
-  flex: 1;
-  min-width: 7%;
-  height: 1px;
-  background: #98a6b5;
 }
 </style>
