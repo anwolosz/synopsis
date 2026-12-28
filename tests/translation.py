@@ -186,7 +186,7 @@ class Translation:
 
     def _init_ref_to_text(self):
         rt = self.ref_to_text
-        # Aland's standalone secondary parallels that quote a middle clause.
+        # Normally a + b gives the full verse. In these three Aland parallels, b may be a middle clause.
         internal_quotes = {('81', 'jn15,20b'), ('340', 'mt27,26b'), ('340', 'mk15,15b')}
         required_suffixes = set()
         for box, box_ref in self.iterate_on_boxes():
