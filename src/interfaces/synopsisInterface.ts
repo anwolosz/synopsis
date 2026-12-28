@@ -32,6 +32,7 @@ export interface SectionScheme {
 
 export interface CitationScheme {
     leading: boolean
+    secondary?: boolean
     content: ContentScheme[]
 
 }
