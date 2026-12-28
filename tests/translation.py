@@ -186,12 +186,15 @@ class Translation:
 
     def _init_ref_to_text(self):
         rt = self.ref_to_text
+        # Aland's standalone secondary parallels that quote a middle clause.
+        internal_quotes = {('81', 'jn15,20b'), ('340', 'mt27,26b'), ('340', 'mk15,15b')}
         required_suffixes = set()
         for box, box_ref in self.iterate_on_boxes():
             standalone_secondary = not box.is_body() and box.json.get('secondary') and box.length() == 1
             for bible_ref, text in box.iterate():
-                # Any use outside a standalone secondary quote requires the entire suffix.
-                if bible_ref.x == 2 and not standalone_secondary:
+                if bible_ref.x == 2 and not (
+                    standalone_secondary and (box_ref.section_id, str(bible_ref)) in internal_quotes
+                ):
                     required_suffixes.add(bible_ref)
                 if bible_ref in rt:
                     assert rt[
