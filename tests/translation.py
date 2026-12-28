@@ -187,7 +187,7 @@ class Translation:
     def _init_ref_to_text(self):
         rt = self.ref_to_text
         # Normally, a + b covers the full verse.
-        # In these three exceptions, Aland's quotation of b stops before the verse ends.
+        # In these three exceptions, Aland uses b for only the middle part of the verse.
         internal_quotes = {('81', 'jn15,20b'), ('340', 'mt27,26b'), ('340', 'mk15,15b')}
         required_suffixes = set()
         for box, box_ref in self.iterate_on_boxes():
