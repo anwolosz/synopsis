@@ -2,9 +2,9 @@ import { test, expect } from './fixtures'
 import {
   english,
   expectDedicated,
-  expectReadable,
   expectSection,
   expectTop,
+  openInNewTab,
   chooseTranslation
 } from './navigation'
 
@@ -62,11 +62,8 @@ for (const id of [1, 19, 367]) {
     await expectSection(page, id)
     await page.goBack()
     await expect(page).toHaveURL(english + '/index')
-    // Let history navigation finish before clicking a row deep in the Index.
-    // Either restored scroll position is valid as long as the chosen link is readable.
+    // Let Playwright follow the target while the Index renders in batches after Back.
     const title = row.getByRole('cell').getByRole('link')
-    await title.evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await expectReadable(title)
     await title.click()
     await expectDedicated(page, id)
   })
@@ -76,7 +73,9 @@ test('I05 | Index links use the newly selected translation', async ({ page }) =>
   await page.goto(english + '/index')
   await chooseTranslation(page, /Szent István/)
   await expect(page).toHaveURL('/en/SZIT/index')
-  await page.getByRole('link', { name: 'Keresztelő János', exact: true }).click()
+  const link = page.getByRole('link', { name: 'Keresztelő János', exact: true })
+  await expect(link).toHaveAttribute('href', '/en/SZIT/13')
+  await link.click()
   await expectDedicated(page, 13, '/en/SZIT')
 })
 
@@ -85,18 +84,14 @@ for (const [label, path] of [
   ['Prologue', '/1']
 ]) {
   test(`I06 | opening Index link "${label}" in a fresh tab preserves the selected language and translation`, async ({
-    page,
-    context
+    page
   }) => {
     await page.goto('/hu/ESV/index')
     const link = page.getByRole('link', { name: label, exact: true })
-    const target = await link.getAttribute('href')
-    expect(target).toBeTruthy()
-    // Opening the actual href exercises native navigation without relying on OS shortcuts.
-    const tab = await context.newPage()
-    await tab.goto(new URL(target!, page.url()).href)
-    await expect(tab).toHaveURL('/hu/ESV' + path)
+    await expect(link).toHaveAttribute('href', '/hu/ESV' + path)
+    const tab = await openInNewTab(link)
     if (path === '#1') await expectSection(tab, 1, '/hu/ESV')
     else await expectDedicated(tab, 1, '/hu/ESV')
+    await expect(page).toHaveURL('/hu/ESV/index')
   })
 }

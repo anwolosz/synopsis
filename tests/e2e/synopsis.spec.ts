@@ -1,5 +1,12 @@
 import { test, expect } from './fixtures'
-import { citation, english, expectDedicated, expectSection, section } from './navigation'
+import {
+  citation,
+  english,
+  expectDedicated,
+  expectSection,
+  openInNewTab,
+  section
+} from './navigation'
 
 const columns = [
   { gospel: 'Matthew', second: 6, last: 364, previous: 354 },
@@ -15,13 +22,13 @@ for (const { gospel, second, last, previous } of columns) {
     async ({ page }) => {
       await page.goto(english)
       const first = citation(page, 1, gospel)
-      await expect(first.getByRole('button')).toHaveCount(1)
+      await expect(first.getByRole('link')).toHaveCount(1)
       await first.getByTitle('Next main text').click()
       await expectSection(page, second)
 
       const middle = citation(page, second, gospel)
       await expect(middle.getByTitle('Next main text')).toBeVisible()
-      await expect(middle.getByRole('button')).toHaveCount(2)
+      await expect(middle.getByRole('link')).toHaveCount(2)
       await middle.getByTitle('Previous main text').click()
       await expectSection(page, 1)
     }
@@ -30,7 +37,7 @@ for (const { gospel, second, last, previous } of columns) {
   test(`M04 M13 | ${gospel} ends at ${last} and skips back to ${previous}`, async ({ page }) => {
     await page.goto(`${english}#${last}`)
     const end = citation(page, last, gospel)
-    await expect(end.getByRole('button')).toHaveCount(1)
+    await expect(end.getByRole('link')).toHaveCount(1)
     await end.getByTitle('Previous main text').click()
     await expectSection(page, previous)
     await citation(page, previous, gospel).getByTitle('Next main text').click()
@@ -101,6 +108,48 @@ test(
   }
 )
 
+test('I06 | section links work in a new tab without changing the original history', async ({
+  page
+}) => {
+  const base = '/hu/ESV'
+  await page.goto(base + '/index')
+  await page.getByRole('link', { name: '1', exact: true }).click()
+  await expectSection(page, 1, base)
+  const matthew = citation(page, 6, 'Matthew 1,2-17')
+  await expect(matthew.getByRole('link', { name: 'Következő törzsszöveg' })).toHaveAttribute(
+    'href',
+    base + '#7'
+  )
+  await expect(matthew.getByRole('link', { name: 'Előző törzsszöveg' })).toHaveAttribute(
+    'href',
+    base + '#1'
+  )
+  const compass = citation(page, 6, 'Luke 3,23-38').getByRole('link')
+  await expect(compass).toHaveAttribute('href', base + '#19')
+
+  const open = section(page, 6).getByRole('link', { name: 'Megnyitás külön oldalon' })
+  await expect(open).toHaveAttribute('href', base + '/6')
+  // The menu is browser UI. Verify the app leaves the link's native context menu enabled.
+  const menu = await open.evaluateHandle((link) => {
+    const state = { event: null as Event | null }
+    link.addEventListener('contextmenu', (event) => (state.event = event), { once: true })
+    return state
+  })
+  await open.click({ button: 'right' })
+  expect(await menu.evaluate((state) => state.event?.defaultPrevented)).toBe(false)
+  await page.keyboard.press('Escape')
+  const tab = await openInNewTab(open)
+  await expectDedicated(tab, 6, base)
+  await expect(tab.getByRole('link', { name: 'Megnyitás kontextusban' })).toHaveAttribute(
+    'href',
+    base + '#6'
+  )
+  await tab.close()
+  await expect(page).toHaveURL(base + '#1')
+  await page.goBack()
+  await expect(page).toHaveURL(base + '/index')
+})
+
 test('M16 | opening a different visible section records its own hash before the dedicated page', async ({
   page
 }) => {
@@ -126,7 +175,7 @@ test(
     await page.reload()
     await expectDedicated(page, 6)
     await expect(page.getByText('Luke 3,23-38', { exact: true })).toBeVisible()
-    await expect(page.locator('.card-header button')).toHaveCount(0)
+    await expect(page.locator('.card-header button, .card-header a')).toHaveCount(0)
     await section(page, 6).getByTitle('Open in Synopsis').click()
     await expectSection(page, 6)
     await page.goBack()

@@ -2,6 +2,17 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 export const english = '/en/ESV'
 
+export async function openInNewTab(link: Locator) {
+  const context = link.page().context()
+  // Headless Chromium supports middle-click. WebKit opens middle-clicks in the same tab.
+  const chromium = context.browser()?.browserType().name() === 'chromium'
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    link.click(chromium ? { button: 'middle' } : { modifiers: ['ControlOrMeta'] })
+  ])
+  return tab
+}
+
 export function section(page: Page, id: number) {
   return page.locator(`[id="${id}"]`)
 }
