@@ -40,13 +40,13 @@ npm run lint
 
 ## Tests
 
-### Data tests
+### Data
 
 ```sh
 ./tests/test.sh
 ```
 
-### UI tests
+### UI
 
 ```sh
 npx playwright install chromium firefox webkit
