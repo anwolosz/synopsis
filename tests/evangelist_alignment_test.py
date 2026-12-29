@@ -14,6 +14,12 @@ def main():
             lengths = {len(section[evangelist]) for evangelist in evangelists}
             assert len(lengths) == 1, \
                 f'Evangelist lists have different lengths. section_id={section_id} lengths={lengths}'
+            for index, row in enumerate(zip(*(section[g] for g in evangelists)), start=1):
+                assert any(row), f'Empty row in section {section_id}, row {index}'
+                for gospel, citation in zip(evangelists, row):
+                    if citation is not None and 'secondary' in citation:
+                        assert citation['secondary'] is True and citation['leading'] is False, \
+                            f'Invalid secondary parallel in section {section_id}, row {index}, {gospel}'
 
 
 if __name__ == '__main__':

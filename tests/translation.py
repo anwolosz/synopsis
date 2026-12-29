@@ -186,8 +186,17 @@ class Translation:
 
     def _init_ref_to_text(self):
         rt = self.ref_to_text
+        # Normally, a + b covers the full verse.
+        # In these three exceptions, Aland uses b for only the middle part of the verse.
+        internal_quotes = {('81', 'jn15,20b'), ('340', 'mt27,26b'), ('340', 'mk15,15b')}
+        required_suffixes = set()
         for box, box_ref in self.iterate_on_boxes():
+            standalone_secondary = not box.is_body() and box.json.get('secondary') and box.length() == 1
             for bible_ref, text in box.iterate():
+                if bible_ref.x == 2 and not (
+                    standalone_secondary and (box_ref.section_id, str(bible_ref)) in internal_quotes
+                ):
+                    required_suffixes.add(bible_ref)
                 if bible_ref in rt:
                     assert rt[
                                bible_ref] == text, f'Verse {bible_ref} with multiple texts in {self.get_name()}:\ntext_1={rt[bible_ref]}\ntext_2={text}'
@@ -208,9 +217,14 @@ class Translation:
                     rt[a]), f'Cut verse prefix failure in {self.get_name()}:\n{a}={rt[a]}\n{v} ={rt[v]}'
                 rt[b] = rt[v][(len(rt[a]) + 1):]
             elif b in rt and v in rt:
-                assert rt[v].endswith(
-                    rt[b]), f'Cut verse suffix failure in {self.get_name()}:\n{b}={rt[b]}\n{v} ={rt[v]}'
-                rt[a] = rt[v][: -(len(rt[b]) + 1)]
+                whole, fragment = rt[v], rt[b]
+                assert whole and fragment, f'Empty verse or fragment for {b} in {self.get_name()}'
+                if whole == fragment or whole.endswith(' ' + fragment):
+                    rt[a] = whole[:-(len(fragment) + 1)]
+                else:
+                    # An internal quote has no complementary "a" fragment.
+                    assert b not in required_suffixes and f' {fragment} ' in whole, \
+                        f'Invalid cut verse in {self.get_name()}:\n{b}={fragment}\n{v} ={whole}'
             else:
                 c = a if a in rt else b
                 assert False, f'Isolated cut verse in {self.get_name()}: verse{c}. A pair or a base verse should exist.'

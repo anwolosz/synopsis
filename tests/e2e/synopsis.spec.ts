@@ -4,6 +4,7 @@ import {
   english,
   expectDedicated,
   expectSection,
+  leadingCitation,
   openInNewTab,
   section
 } from './navigation'
@@ -21,12 +22,12 @@ for (const { gospel, second, last, previous } of columns) {
     { tag: '@mobile' },
     async ({ page }) => {
       await page.goto(english)
-      const first = citation(page, 1, gospel)
+      const first = leadingCitation(page, 1, gospel)
       await expect(first.getByRole('link')).toHaveCount(1)
       await first.getByTitle('Next main text').click()
       await expectSection(page, second)
 
-      const middle = citation(page, second, gospel)
+      const middle = leadingCitation(page, second, gospel)
       await expect(middle.getByTitle('Next main text')).toBeVisible()
       await expect(middle.getByRole('link')).toHaveCount(2)
       await middle.getByTitle('Previous main text').click()
@@ -36,11 +37,11 @@ for (const { gospel, second, last, previous } of columns) {
 
   test(`M04 M13 | ${gospel} ends at ${last} and skips back to ${previous}`, async ({ page }) => {
     await page.goto(`${english}#${last}`)
-    const end = citation(page, last, gospel)
+    const end = leadingCitation(page, last, gospel)
     await expect(end.getByRole('link')).toHaveCount(1)
     await end.getByTitle('Previous main text').click()
     await expectSection(page, previous)
-    await citation(page, previous, gospel).getByTitle('Next main text').click()
+    await leadingCitation(page, previous, gospel).getByTitle('Next main text').click()
     await expectSection(page, last)
   })
 }
@@ -78,9 +79,9 @@ for (const verse of [15, 19]) {
 
 test('M08 M17 | keyboard navigation and history survive long jumps', async ({ page }) => {
   await page.goto(english)
-  await citation(page, 1, 'Mark').getByTitle('Next main text').press('Enter')
+  await leadingCitation(page, 1, 'Mark').getByTitle('Next main text').press('Enter')
   await expectSection(page, 13)
-  await citation(page, 13, 'Mark').getByTitle('Next main text').click()
+  await leadingCitation(page, 13, 'Mark').getByTitle('Next main text').click()
   await expectSection(page, 16)
   await page.goBack()
   await expectSection(page, 13)
@@ -175,7 +176,7 @@ test(
     await page.reload()
     await expectDedicated(page, 6)
     await expect(page.getByText('Luke 3,23-38', { exact: true })).toBeVisible()
-    await expect(page.locator('.card-header button, .card-header a')).toHaveCount(0)
+    await expect(page.locator('.citation-header button, .citation-header a')).toHaveCount(0)
     await section(page, 6).getByTitle('Open in Synopsis').click()
     await expectSection(page, 6)
     await page.goBack()

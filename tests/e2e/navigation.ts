@@ -17,12 +17,16 @@ export function section(page: Page, id: number) {
   return page.locator(`[id="${id}"]`)
 }
 
+function synopsisSection(page: Page, id: number) {
+  return page.locator('.synopsis-section').filter({ has: section(page, id) })
+}
+
 export function citation(page: Page, id: number, reference: string) {
-  return page
-    .locator('.synopsis-section')
-    .filter({ has: section(page, id) })
-    .locator('.card-header')
-    .filter({ hasText: reference })
+  return synopsisSection(page, id).locator('.citation-header').filter({ hasText: reference })
+}
+
+export function leadingCitation(page: Page, id: number, gospel: string) {
+  return synopsisSection(page, id).locator('.leading .citation-header').filter({ hasText: gospel })
 }
 
 export async function expectTop(page: Page) {

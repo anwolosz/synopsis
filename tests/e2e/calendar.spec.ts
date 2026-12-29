@@ -18,7 +18,7 @@ async function expectDay(page: Page, date: string, ids: number[], base = english
   await expect(page.getByRole('heading', { level: 4 })).toHaveText(
     ids.map((id) => new RegExp(`^${id}[.] `))
   )
-  await expect(page.locator('.card-body .bg-warning-subtle').first()).toBeVisible()
+  await expect(page.locator('.citation .bg-warning-subtle').first()).toBeVisible()
 }
 
 test('C01–03 C06 H06 | Daily Gospel resolves today and preserves individual dates in history', async ({
