@@ -2,11 +2,11 @@
 import Section from '@/components/Section.vue'
 import type { PartScheme } from '@/interfaces/synopsisInterface'
 
-defineProps<{ part: PartScheme }>()
+defineProps<{ part: PartScheme, deferLayout: boolean }>()
 </script>
 
 <template>
-  <div>
+  <div :class="{ 'defer-layout': deferLayout }">
     <div class="row">
       <h3 class="event text-center display-5 mt-5">
         {{ part.part_title }}
@@ -21,8 +21,12 @@ defineProps<{ part: PartScheme }>()
 <style scoped>
 @media screen {
   .synopsis-section {
-    content-visibility: auto;
+    contain: content;
     contain-intrinsic-block-size: auto 600px;
+  }
+
+  .defer-layout > .synopsis-section {
+    content-visibility: auto;
   }
 
   @supports (content-visibility: auto) {

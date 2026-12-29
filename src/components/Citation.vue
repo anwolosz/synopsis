@@ -127,6 +127,8 @@ export default {
 }
 .btn {
   --bs-btn-hover-bg: var(--bs-secondary-bg);
+  display: grid;
+  place-items: center;
   min-width: 1.625rem;
   min-height: 1.5rem;
 }
