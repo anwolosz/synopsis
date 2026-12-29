@@ -50,12 +50,12 @@ export default {
                     <tbody class="table-group-divider">
                         <tr v-for="section in sections" :key="section.id">
                             <th class="col-lg-1 align-middle text-nowrap" scope="row">
-                                <router-link :to="{ name: 'synopsis', hash: '#' + section.id }">
+                                <router-link :to="{ name: 'synopsis', params: synopsisStore.readingParams, hash: '#' + section.id }">
                                     {{ section.id }}
                                 </router-link>
                             </th>
                             <td class="col-lg-7 align-middle text-nowrap">
-                                <router-link :to="{ name: 'section', params: { id: section.id } }">
+                                <router-link :to="{ name: 'section', params: { ...synopsisStore.readingParams, id: section.id } }">
                                     {{ section.section_title }}
                                 </router-link>
                             </td>

@@ -76,7 +76,7 @@ export const useSearchStore = defineStore('search', () => {
   const quickResults = readResults(() => preview.value, headerOptions)
   const results = readResults(() => query.value, options)
 
-  function location(q: string, filters: SearchOptions = {}, page = 1) {
+  function location(q: string, filters: SearchOptions = {}) {
     return {
       name: 'search',
       params: { language: store.currentLanguage, translation: store.currentTranslation },
@@ -86,8 +86,7 @@ export const useSearchStore = defineStore('search', () => {
         gospel: filters.gospels?.length === books.length ? undefined : selectedCodes(filters.gospels),
         mode: filters.mode === 'all' ? undefined : filters.mode,
         prefix: filters.prefix === false ? '0' : undefined,
-        accents: filters.accents === false ? '0' : undefined,
-        page: page > 1 ? String(page) : undefined
+        accents: filters.accents === false ? '0' : undefined
       }
     }
   }

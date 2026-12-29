@@ -19,14 +19,14 @@ export default {
     },
     methods: {
         copyShareLink() {
-            navigator.clipboard.writeText(window.location.origin + "/" + this.synopsisStore.currentLanguage + "/" + this.synopsisStore.currentTranslation + "/" + this.id);
+            navigator.clipboard.writeText(window.location.origin + this.synopsisStore.synopsisHref + "/" + this.id);
             this.isShareCopied = true
             setTimeout(() => {
                 this.isShareCopied = false;
             }, 1500);
         },
         copyIdLink() {
-            navigator.clipboard.writeText(window.location.origin + "/" + this.synopsisStore.currentLanguage + "/" + this.synopsisStore.currentTranslation + "#" + this.id);
+            navigator.clipboard.writeText(window.location.origin + this.synopsisStore.synopsisHref + "#" + this.id);
             this.isIdCopied = true
             setTimeout(() => {
                 this.isIdCopied = false;
@@ -38,19 +38,16 @@ export default {
 </script>
 
 <template>
-    <a v-if="inSynopsis"
-        @click="synopsisStore.navigateFromSection(id, { name: 'section', params: { id } })">
-        <button type="button" class="float-right btn btn-light  btn-sm ms-1 mb-1"
-            :title="synopsisStore.currentDictionary.tooltips.openSeparately">
-            <i class="bi bi-arrow-up-right-square fs-6"></i>
-        </button>
+    <a v-if="inSynopsis" class="float-right btn btn-light btn-sm ms-1 mb-1"
+        :href="synopsisStore.synopsisHref + '/' + id"
+        :title="synopsisStore.currentDictionary.tooltips.openSeparately"
+        @click.left.exact.prevent="synopsisStore.navigateFromSection(id, { name: 'section', params: { id } })">
+        <i class="bi bi-arrow-up-right-square fs-6" aria-hidden="true"></i>
     </a>
-    <router-link v-else
-        :to="{ name: 'synopsis', hash: '#' + id }">
-        <button type="button" class="float-right btn btn-light btn-sm ms-1 mb-1"
-            :title="synopsisStore.currentDictionary.tooltips.openInSynopsis">
-            <i class="bi bi-arrow-down-left-square fs-6"></i>
-        </button>
+    <router-link v-else class="float-right btn btn-light btn-sm ms-1 mb-1"
+        :to="{ name: 'synopsis', params: synopsisStore.readingParams, hash: '#' + id }"
+        :title="synopsisStore.currentDictionary.tooltips.openInSynopsis">
+        <i class="bi bi-arrow-down-left-square fs-6" aria-hidden="true"></i>
     </router-link>
     <button v-if="inSynopsis" @click="copyIdLink()" type="button"
         class=" float-right btn btn-light btn-sm ms-1 mb-1" :title="synopsisStore.currentDictionary.tooltips.location">

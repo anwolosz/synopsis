@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useSearchStore } from '@/stores/SearchStore'
 import SearchFilters from '@/components/SearchFilters.vue'
 import SearchInput from '@/components/SearchInput.vue'
 import SearchResults from '@/components/SearchResults.vue'
 
-const route = useRoute()
 const router = useRouter()
 const search = useSearchStore()
 const { labels, options, query, results, source } = storeToRefs(search)
 const batchSize = 15
 const count = computed(() => results.value.hits.length)
-const batches = computed(() => Math.max(1, Math.trunc(Number(route.query.page)) || 1))
-const limit = computed(() => batches.value * batchSize)
+const limit = ref(batchSize)
+
+watch(results, () => {
+  limit.value = batchSize
+})
 
 const examples = computed(() => {
   const { evangelists, parts } = source.value
@@ -53,8 +55,7 @@ const examples = computed(() => {
             @suggest="router.push(search.location($event, options))" />
         </template>
         <div v-if="limit < count" class="border-top py-3 text-center">
-          <button type="button" class="btn btn-light border"
-            @click="router.replace(search.location(query, options, batches + 1))">
+          <button type="button" class="btn btn-light border" @click="limit += batchSize">
             {{ labels.loadMore }}
           </button>
         </div>

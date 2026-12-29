@@ -136,14 +136,14 @@ const router = createRouter({
       component: NotFoundView
     },
   ],
-  async scrollBehavior(to, from, savedPosition) {
+  async scrollBehavior(to, from) {
     const isSynopsis = to.name === 'synopsis'
     // A different translation or language of the same passage is an in-place update.
     const samePassage = to.hash === from.hash && to.query.verse === from.query.verse && to.query.q === from.query.q
     if (isSynopsis && from.name === to.name && to.path !== from.path && samePassage) return false
 
-    // A direct link or a restored result list may still be waiting for the search worker.
-    if ((isSynopsis && to.query.verse) || (to.name === 'search' && savedPosition?.top)) {
+    // A direct verse link may still be waiting for the search worker.
+    if (isSynopsis && to.query.verse) {
       const search = useSearchStore()
       if (search.results.pending) {
         await new Promise<void>(resolve => {
@@ -160,8 +160,7 @@ const router = createRouter({
       return false
     }
     if (to.name === 'search') {
-      if (savedPosition) return savedPosition
-      if (from.name !== 'search' || from.query.q !== to.query.q || (from.query.page && !to.query.page)) return { top: 0 }
+      if (from.name !== 'search' || from.query.q !== to.query.q) return { top: 0 }
       return false
     }
     if (to.hash) {
