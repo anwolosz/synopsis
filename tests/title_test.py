@@ -39,8 +39,7 @@ def add_to_dict(check_section_titles_dict, section_title, main_body_counts):
 
 def get_main_body_counts(section):
     return [
-        1 if any(box is not None and box['leading'] for box in section[evangelist])
-        else 0
+        int(any(box['leading'] for cell in section[evangelist] for box in cell))
         for evangelist in evangelists
     ]
 

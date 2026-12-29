@@ -1,29 +1,28 @@
-<script lang="ts">
-import { useSynopsisStore } from "@/stores/SynopsisStore"
-import type { CitationScheme } from '@/interfaces/synopsisInterface';
+<script setup lang="ts">
+import { useSynopsisStore } from '@/stores/SynopsisStore'
+import type { CitationScheme } from '@/interfaces/synopsisInterface'
 
-export default {
-    data() {
-        return {
-            synopsisStore: useSynopsisStore(),
-        }
-    },
-    props: {
-        citations: {
-            required: true,
-            type: Array as () => (CitationScheme | null)[]
-        }
-    }
+defineProps<{ rows: CitationScheme[][] }>()
+const store = useSynopsisStore()
+
+function reference(cards: CitationScheme[], index: number) {
+    const { content } = cards[index]
+    const first = content[0]
+    const last = content[content.length - 1]
+    const label = store.getCitation(first.chapter, first.verse, last.chapter, last.verse)
+    if (!index) return label
+
+    const previous = cards[index - 1].content
+    const sameChapter = previous[previous.length - 1].chapter === first.chapter
+    return '.' + (sameChapter ? label.slice(first.chapter.length + 1) : label)
 }
 </script>
 
 <template>
-    <p v-for="(citation, index) in citations" :class="{
-        'fw-bold': citation?.leading,
-        'text-body-secondary': citation?.secondary,
-        'text-secondary fw-light': !citation
-    }" class="text-center text-nowrap m-1" :key="index">
-        {{ !citation ? "-" : synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
-        citation.content[citation.content.length - 1].chapter, citation.content[citation.content.length - 1].verse) }}
+    <p v-for="(cards, index) in rows" :key="index" class="text-center text-nowrap m-1">
+        <span v-if="!cards.length" class="text-secondary fw-light">-</span>
+        <span v-for="(citation, card) in cards" :key="card"
+            :class="{ 'fw-bold': citation.leading, 'text-body-secondary': citation.secondary }"
+        >{{ reference(cards, card) }}</span>
     </p>
 </template>

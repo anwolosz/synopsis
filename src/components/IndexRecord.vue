@@ -1,6 +1,7 @@
 <script lang="ts">
 import IndexCitation from '@/components/IndexCitation.vue';
-import type { CitationScheme, SectionScheme } from '@/interfaces/synopsisInterface';
+import type { SectionScheme } from '@/interfaces/synopsisInterface'
+import { books } from '@/utils/gospels'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 
 
@@ -11,6 +12,7 @@ export default {
     },
     data() {
         return {
+            books,
             synopsisStore: useSynopsisStore()
         }
     },
@@ -59,9 +61,8 @@ export default {
                                     {{ section.section_title }}
                                 </router-link>
                             </td>
-                            <td class="col-lg-1 align-middle" v-for="evangelist in ['mt', 'mk', 'lk', 'jn']" :key="evangelist">
-                                <IndexCitation
-                                :citations="section[evangelist as keyof SectionScheme] as Array<CitationScheme>" />
+                            <td class="col-lg-1 align-middle" v-for="evangelist in books" :key="evangelist">
+                                <IndexCitation :rows="section[evangelist]" />
                             </td>
                         </tr>
                     </tbody>

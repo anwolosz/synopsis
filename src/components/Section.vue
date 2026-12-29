@@ -3,7 +3,8 @@ import Citation from '@/components/Citation.vue'
 import FunctionButtons from '@/components/FunctionButtons.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import type { PropType } from 'vue'
-import type { CitationScheme, SectionScheme } from '@/interfaces/synopsisInterface';
+import type { SectionScheme } from '@/interfaces/synopsisInterface'
+import { books } from '@/utils/gospels'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 
 export default {
@@ -17,6 +18,7 @@ export default {
     },
     data() {
         return {
+            books,
             synopsisStore: useSynopsisStore(),
         }
     },
@@ -61,14 +63,12 @@ export default {
         </div>
     </div>
 
-    <template v-for="index in section.mt.length" :key="index">
+    <template v-for="(_, row) in section.mt" :key="row">
         <div class="row content mx-3">
-            <div class="col-lg-3 col-md-12 d-grid" v-for="evangelist in ['mt', 'mk', 'lk', 'jn']" :key="evangelist">
-                <Citation v-if="section[evangelist as keyof SectionScheme][index - 1] !== null"
-                :citation="section[evangelist as keyof SectionScheme][index - 1] as CitationScheme"
-                :evangelist="evangelist"
-                :in-synopsis="inSynopsis"
-                :section-id="id" />
+            <div class="col-lg-3 col-md-12 d-grid" v-for="evangelist in books" :key="evangelist">
+                <Citation v-for="(citation, card) in section[evangelist][row]" :key="card"
+                    :citation="citation" :evangelist="evangelist"
+                    :in-synopsis="inSynopsis" :section-id="id" />
             </div>
         </div>
         <hr class="d-lg-none">

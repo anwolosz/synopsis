@@ -18,7 +18,7 @@ const limit = computed(() => batches.value * batchSize)
 
 const examples = computed(() => {
   const { evangelists, parts } = source.value
-  const text = parts[0].sections[0].jn[0]?.content[0].text
+  const text = parts[0].sections[0].jn[0][0]?.content[0].text
   const phrase = text?.split(/\s+/).slice(0, 3).join(' ')
   return [evangelists.jn + ' 3,16', 'mt5,3-12', phrase ? '"' + phrase + '"' : evangelists.jn]
 })

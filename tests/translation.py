@@ -8,15 +8,16 @@ from bible import BibleRef, BibleSec, evangelists
 class BoxRef:
     """Represents a box reference in a translation"""
 
-    def __init__(self, part_idx: int, section_idx_loc: int, section_id: str, e: int, idx: int):
+    def __init__(self, part_idx: int, section_idx_loc: int, section_id: str, e: int, row_idx: int, card_idx: int):
         self.part_idx = part_idx
         self.section_idx_loc = section_idx_loc
         self.section_id = section_id
         self.e = e
-        self.idx = idx
+        self.row_idx = row_idx
+        self.card_idx = card_idx
 
     def __repr__(self) -> str:
-        return f'({self.section_id};{evangelists[self.e]};{self.idx})'
+        return f'({self.section_id};{evangelists[self.e]};{self.row_idx};{self.card_idx})'
 
 
 class Box:
@@ -101,14 +102,13 @@ class Translation:
                 yield section, (part_idx, idx)
                 idx = idx + 1
 
-    def iterate_on_boxes(self) -> Tuple[Box, BoxRef]:
+    def iterate_on_boxes(self) -> Iterator[Tuple[Box, BoxRef]]:
         for section, [part_idx, section_idx_loc] in self.iterate_on_sections():
-            for e in range(4):
-                idx = 0
-                for box_json in section[evangelists[e]]:
-                    if box_json:
-                        yield Box(box_json, e), BoxRef(part_idx, section_idx_loc, section['id'], e, idx)
-                    idx = idx + 1
+            for e, gospel in enumerate(evangelists):
+                for row_idx, cell in enumerate(section[gospel]):
+                    for card_idx, box_json in enumerate(cell):
+                        ref = BoxRef(part_idx, section_idx_loc, section['id'], e, row_idx, card_idx)
+                        yield Box(box_json, e), ref
 
     def iterate_on_main_boxes(self) -> Tuple[Box, BoxRef]:
         for box, ref in self.iterate_on_boxes():
@@ -144,7 +144,8 @@ class Translation:
             yield ref, t
 
     def get_box(self, ref: BoxRef) -> Box:
-        return Box(self.json['parts'][ref.part_idx]['sections'][ref.section_idx_loc][evangelists[ref.e]][ref.idx], ref)
+        section = self.json['parts'][ref.part_idx]['sections'][ref.section_idx_loc]
+        return Box(section[evangelists[ref.e]][ref.row_idx][ref.card_idx], ref.e)
 
     def get_text(self, ref: BibleRef) -> str:
         return self.ref_to_text[ref]

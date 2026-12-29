@@ -2,7 +2,7 @@
 import { computed, inject, type PropType } from 'vue'
 import { searchHighlights } from '@/stores/SearchStore'
 import SearchText from './SearchText.vue'
-import type { CitationScheme, SectionScheme, EvangelistsScheme } from '@/interfaces/synopsisInterface';
+import type { CitationScheme, EvangelistsScheme } from '@/interfaces/synopsisInterface';
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 import { Redirection } from "@/enums/Redirection"
 import toLeading from "@/assets/redirect/toLeading.json"
@@ -15,7 +15,7 @@ export default {
     const passage = inject(searchHighlights, null)
     // Keep unrelated cards' computed value stable when the selected passage changes.
     const highlights = computed(() => {
-      if (!props.citation?.leading) return undefined
+      if (!props.citation.leading) return undefined
       const matches = passage?.value
       return matches?.size && props.citation.content.some(verse => matches.has(verse))
         ? matches
@@ -36,7 +36,7 @@ export default {
       required: true,
     },
     citation: {
-      type: Object as PropType<CitationScheme | null>,
+      type: Object as PropType<CitationScheme>,
       required: true
     },
     sectionId: {
@@ -84,7 +84,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="citation?.content" class="citation mb-2 border rounded-1" :class="{
+  <div class="citation mb-2 border rounded-1" :class="{
     'leading bg-body-tertiary border-dark': citation.leading,
     'bg-body-tertiary border-secondary border-opacity-50': !citation.leading && !citation.secondary,
     'secondary bg-transparent': citation.secondary

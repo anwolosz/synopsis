@@ -1,7 +1,6 @@
 import type { ContentScheme, SectionScheme, SynopsisScheme } from '@/interfaces/synopsisInterface'
+import { books, leadingCitations, type Book } from './gospels'
 
-export const books = ['mt', 'mk', 'lk', 'jn'] as const
-export type Book = typeof books[number]
 export interface SearchOptions {
   // Only an omitted selection follows the preferred translation's language.
   translations?: string[]
@@ -88,8 +87,7 @@ function collectVerses(synopsis: SynopsisScheme) {
   const verses = new Map<string, Verse>()
   for (const section of synopsis.parts.flatMap(part => part.sections)) {
     for (const book of books) {
-      for (const card of section[book]) {
-        if (!card?.leading) continue
+      for (const card of leadingCitations(section, book)) {
         for (const source of card.content) {
           const chapter = Number(source.chapter)
           const number = parseInt(source.verse, 10)

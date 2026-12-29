@@ -25,7 +25,7 @@ const example = computed(() => {
   const passages = []
   for (const role of roles) {
     const [evangelist, first, last = first] = excerpts[role]
-    const citation = section[evangelist][0]
+    const citation = section[evangelist][0]?.[0]
     if (!citation) return
     const content = citation.content.filter(({ verse }) => Number(verse) >= first && Number(verse) <= last)
     if (!content.length) return

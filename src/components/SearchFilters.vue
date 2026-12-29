@@ -5,7 +5,8 @@ import { useRouter } from 'vue-router'
 import { useSynopsisStore } from '@/stores/SynopsisStore'
 import { useSearchStore } from '@/stores/SearchStore'
 import { translationCodes as translations } from '@/utils/options'
-import { books, isQuoted, type Book, type SearchOptions } from '@/utils/search'
+import { books, type Book } from '@/utils/gospels'
+import { isQuoted, type SearchOptions } from '@/utils/search'
 import SearchFilterGroup from './SearchFilterGroup.vue'
 
 const router = useRouter()

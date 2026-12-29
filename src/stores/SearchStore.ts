@@ -2,7 +2,8 @@ import { computed, onScopeDispose, ref, shallowRef, toRaw, watch, type ComputedR
 import { defineStore } from 'pinia'
 import { useRoute } from 'vue-router'
 import { useSynopsisStore } from './SynopsisStore'
-import { books, type Highlights, type SearchHit, type SearchOptions, type SearchResults } from '@/utils/search'
+import { books } from '@/utils/gospels'
+import type { Highlights, SearchHit, SearchOptions, SearchResults } from '@/utils/search'
 import { translationCodes as translations } from '@/utils/options'
 import { createSearchClient } from '@/utils/searchClient'
 
