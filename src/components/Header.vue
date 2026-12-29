@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import Collapse from 'bootstrap/js/dist/collapse'
 import { useSynopsisStore } from '@/stores/SynopsisStore'
 import HeaderSearch from './HeaderSearch.vue'
 
 const store = useSynopsisStore()
+const toggle = ref<HTMLButtonElement>()
+const menu = ref<HTMLElement>()
 const links = [
   { name: 'synopsis', label: 'synopsis' },
   { name: 'index', label: 'index' },
@@ -12,29 +16,42 @@ const links = [
   { name: 'today', label: 'dailyGospel' }
 ] as const
 
-function scrollToTop() {
-  window.scrollTo({ top: 0 })
+function closeMenu() {
+  const panel = menu.value
+  if (!panel || toggle.value?.getAttribute('aria-expanded') !== 'true') return
+
+  // Bootstrap ignores hide() while the menu is still opening.
+  if (panel.classList.contains('collapsing')) {
+    panel.addEventListener('shown.bs.collapse', closeMenu, { once: true })
+    return
+  }
+  Collapse.getInstance(panel)?.hide()
+}
+
+function selectPage(name: string) {
+  closeMenu()
+  if (name === 'synopsis') window.scrollTo({ top: 0 })
 }
 </script>
 
 <template>
   <nav class="navbar navbar-expand-lg bg-body-tertiary sticky-top shadow-sm p-1">
     <div class="container-fluid">
-      <RouterLink class="navbar-brand" :to="{ name: 'synopsis' }" @click="scrollToTop">
+      <RouterLink class="navbar-brand" :to="{ name: 'synopsis' }" @click.left.exact="selectPage('synopsis')">
         <img src="/favicon.svg" alt="Szinopszis" width="33" height="33" class="d-block">
       </RouterLink>
 
-      <HeaderSearch class="col ms-auto me-2 order-lg-1" />
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+      <HeaderSearch class="col ms-auto me-2 order-lg-1" @focusin="closeMenu" @submit="closeMenu" />
+      <button ref="toggle" class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
         aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
 
-      <div id="navbarNav" class="collapse navbar-collapse">
+      <div ref="menu" id="navbarNav" class="collapse navbar-collapse">
         <ul class="navbar-nav flex-shrink-0">
           <li v-for="link in links" :key="link.name" class="nav-item">
             <RouterLink class="nav-link" exact-active-class="active" :to="{ name: link.name }"
-              @click="link.name === 'synopsis' && scrollToTop()">
+              @click.left.exact="selectPage(link.name)">
               {{ store.currentDictionary.menu[link.label] }}
             </RouterLink>
           </li>
@@ -49,7 +66,7 @@ function scrollToTop() {
             <ul class="dropdown-menu dropdown-menu-end">
               <li v-for="language in Object.keys(store.dictionary)" :key="language">
                 <button type="button" class="dropdown-item text-body" :class="{ 'bg-dark-subtle': language === store.currentLanguage }"
-                  @click="store.changeLanguage(language)">
+                  @click="closeMenu(); store.changeLanguage(language)">
                   {{ language.toUpperCase() }}
                 </button>
               </li>
@@ -65,7 +82,7 @@ function scrollToTop() {
               <li v-for="version in store.synopses" :key="version.translation">
                 <button type="button" class="dropdown-item text-body d-flex justify-content-between"
                   :class="{ 'bg-dark-subtle': version.translation === store.currentTranslation }"
-                  @click="store.changeSelection(version.translation)">
+                  @click="closeMenu(); store.changeSelection(version.translation)">
                   <span class="me-3 d-sm-none">{{ version.translation }}</span>
                   <span class="me-3 d-none d-sm-block">{{ version.name }}</span>
                   <span>({{ version.language }})</span>
