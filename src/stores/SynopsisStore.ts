@@ -44,6 +44,13 @@ export const useSynopsisStore = defineStore('synopsis', {
             error: null as null | ErrorCode,
         }
     },
+    getters: {
+        readingParams: state => ({ language: state.currentLanguage, translation: state.currentTranslation }),
+        // All cards share the same base URL, even when the current hash changes.
+        synopsisHref(): string {
+            return router.resolve({ name: 'synopsis', params: this.readingParams }).href
+        }
+    },
     actions: {
         changeLanguage(language: string) {
             if (language !== this.currentLanguage) return this.changeSelection(options[language][0], language)

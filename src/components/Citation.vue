@@ -4,7 +4,6 @@ import { searchHighlights } from '@/stores/SearchStore'
 import SearchText from './SearchText.vue'
 import type { CitationScheme, EvangelistsScheme } from '@/interfaces/synopsisInterface';
 import { useSynopsisStore } from "@/stores/SynopsisStore"
-import { Redirection } from "@/enums/Redirection"
 import toLeading from "@/assets/redirect/toLeading.json"
 import toPrevious from "@/assets/redirect/toPrevious.json"
 import toNext from "@/assets/redirect/toNext.json"
@@ -25,8 +24,7 @@ export default {
   },
   data() {
     return {
-      synopsisStore: useSynopsisStore(),
-      redirection: Redirection
+      synopsisStore: useSynopsisStore()
     }
   },
   props: {
@@ -44,31 +42,30 @@ export default {
       required: true
     },
   },
-  methods: {
-    redirectToCitation(redirection: Redirection, citation: string): void {
-      let redirectionSectionId = 0
-      switch (redirection) {
-        case Redirection.TO_LEADING:
-          redirectionSectionId = toLeading[citation as keyof typeof toLeading]
-          break
-        case Redirection.TO_PREVIOUS:
-          redirectionSectionId = toPrevious[citation as keyof typeof toPrevious]
-          break
-        case Redirection.TO_NEXT:
-          redirectionSectionId = toNext[citation as keyof typeof toNext]
-          break
-      }
-      this.synopsisStore.navigateFromSection(this.sectionId, { name: 'synopsis', hash: '#' + redirectionSectionId })
-    },
-    isLastSection(evangelist: string) {
-      return ((evangelist === 'mt' && this.sectionId === '364')
-        || (evangelist === 'mk' && this.sectionId === '363')
-        || (evangelist === 'lk' && this.sectionId === '365')
-        || (evangelist === 'jn' && this.sectionId === '367')
-      )
-    }
-  },
   computed: {
+    reference(): string {
+      const verses = this.citation?.content
+      if (!verses?.length) return ''
+      const first = verses[0]
+      const last = verses[verses.length - 1]
+      return this.synopsisStore.getCitation(first.chapter, first.verse, last.chapter, last.verse)
+    },
+    navigationLinks() {
+      const key = this.evangelist + this.reference
+      const labels = this.synopsisStore.currentDictionary.tooltips
+      if (!this.citation?.leading) {
+        const id = toLeading[key as keyof typeof toLeading]
+        return [{ hash: '#' + id, title: labels.jumpToMainText, icon: 'bi-compass' }]
+      }
+
+      // The first and last leading citations have only one neighbour in the redirect tables.
+      const next = toNext[key as keyof typeof toNext]
+      const previous = toPrevious[key as keyof typeof toPrevious]
+      const links = []
+      if (next) links.push({ hash: '#' + next, title: labels.nextMainText, icon: 'bi-arrow-down' })
+      if (previous) links.push({ hash: '#' + previous, title: labels.previousMainText, icon: 'bi-arrow-up' })
+      return links
+    },
     spanClass() {
       return (evangelist: string, chapter:string, verse:string) => {
         const isInDateGospel = this.synopsisStore.dateGospel &&
@@ -91,49 +88,14 @@ export default {
   }">
     <div class="citation-header d-flex align-items-center justify-content-between gap-1 ps-2 pe-1 fw-normal lh-sm"
       :class="{ 'rounded-top-1': citation.leading, small: !citation.leading, 'text-body-secondary': citation.secondary }">
-      <span>
-        {{ synopsisStore.currentSynopsis.evangelists[evangelist as keyof EvangelistsScheme] }} {{
-          synopsisStore.getCitation(citation.content[0].chapter, citation.content[0].verse,
-            citation.content[citation.content.length - 1].chapter, citation.content[citation.content.length - 1].verse) }}
-      </span>
+      <span>{{ synopsisStore.currentSynopsis.evangelists[evangelist as keyof EvangelistsScheme] }} {{ reference }}</span>
       <div v-if="inSynopsis" class="d-flex flex-row-reverse">
-        <button v-if="!citation.leading"
-          @click="redirectToCitation(redirection.TO_LEADING,
-                    evangelist +
-                    synopsisStore.getCitation(
-                      citation.content[0].chapter,
-                      citation.content[0].verse,
-                      citation.content[citation.content.length - 1].chapter,
-                      citation.content[citation.content.length - 1].verse)
-                    )"
-          type="button" class="btn p-0 lh-1 text-body-secondary" :title="synopsisStore.currentDictionary.tooltips.jumpToMainText">
-          <i class="bi bi-compass"></i>
-        </button>
-
-        <button v-if="citation.leading
-    && !isLastSection(evangelist)" @click="redirectToCitation(redirection.TO_NEXT,
-                    evangelist +
-                    synopsisStore.getCitation(
-                      citation.content[0].chapter,
-                      citation.content[0].verse,
-                      citation.content[citation.content.length - 1].chapter,
-                      citation.content[citation.content.length - 1].verse)
-                    )"
-          type="button" class="btn p-0 lh-1" :title="synopsisStore.currentDictionary.tooltips.nextMainText">
-          <i class="bi bi-arrow-down"></i>
-        </button>
-        <button v-if="citation.leading && sectionId !== '1'"
-                  @click="redirectToCitation(redirection.TO_PREVIOUS,
-                    evangelist +
-                    synopsisStore.getCitation(
-                      citation.content[0].chapter,
-                      citation.content[0].verse,
-                      citation.content[citation.content.length - 1].chapter,
-                      citation.content[citation.content.length - 1].verse)
-                    )"
-          type="button" class="btn p-0 lh-1" :title="synopsisStore.currentDictionary.tooltips.previousMainText">
-          <i class="bi bi-arrow-up"></i>
-        </button>
+        <a v-for="link in navigationLinks" :key="link.hash"
+          class="btn p-0 lh-1" :class="{ 'text-body-secondary': !citation.leading }" :title="link.title"
+          :href="synopsisStore.synopsisHref + link.hash"
+          @click.left.exact.prevent="synopsisStore.navigateFromSection(sectionId, { name: 'synopsis', hash: link.hash })">
+          <i class="bi" :class="link.icon" aria-hidden="true"></i>
+        </a>
       </div>
     </div>
     <!-- TODO: verse.verse not good -->
@@ -165,6 +127,8 @@ export default {
 }
 .btn {
   --bs-btn-hover-bg: var(--bs-secondary-bg);
+  display: grid;
+  place-items: center;
   min-width: 1.625rem;
   min-height: 1.5rem;
 }

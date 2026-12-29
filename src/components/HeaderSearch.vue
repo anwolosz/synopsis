@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import Collapse from 'bootstrap/js/dist/collapse'
 import { useSearchStore } from '@/stores/SearchStore'
 import SearchResults from './SearchResults.vue'
 
@@ -45,8 +44,6 @@ function submit() {
 }
 
 function focusInput() {
-  const menu = document.getElementById('navbarNav')
-  if (menu) Collapse.getInstance(menu)?.hide()
   preview.value = draft.value.trim()
 }
 
