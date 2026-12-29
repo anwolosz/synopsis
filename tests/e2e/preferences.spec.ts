@@ -113,23 +113,42 @@ test('L03 L10 L16 | a translation can differ from the interface and an explicit 
 })
 
 for (const selection of ['language', 'translation']) {
-  test(`L13 | changing ${selection} preserves search filters, pagination and position`, async ({
+  const languageChange = selection === 'language'
+  const path = languageChange ? '/hu/SZIT/search' : '/en/EU/search'
+  const change = (page: Page) =>
+    languageChange
+      ? chooseLanguage(page, 'EN', 'HU')
+      : chooseTranslation(page, /Einheitsübersetzung/)
+
+  test(`L13 | default search results follow a change of ${selection}`, async ({ page }) => {
+    await page.goto(english + '/search?q=mt5,3')
+    const main = page.getByRole('main')
+    const original = main.getByRole('link', { name: 'Matthew 5,3 (ESV)' })
+    await expect(original).toBeVisible()
+    await change(page)
+    await expectRoute(page, path, { q: 'mt5,3' })
+    await expect(page.getByRole('searchbox')).toHaveValue('mt5,3')
+    const reference = languageChange ? 'Máté 5,3 (SZIT)' : 'Matthäus 5,3 (EU)'
+    await expect(main.getByRole('link', { name: reference })).toBeVisible()
+    await expect(original).toHaveCount(0)
+  })
+
+  test(`L13 | changing ${selection} preserves the query and explicit search filters`, async ({
     page
   }) => {
-    const query = { q: 'love', translations: 'ESV', prefix: '0', page: '2' }
-    await page.goto(english + '/search?q=love&translations=ESV&prefix=0&page=2')
-    const rows = page.getByRole('main').getByRole('link', { name: /\(ESV\)/ })
-    await expect(rows).toHaveCount(30)
-    await rows
-      .nth(23)
-      .evaluate((link) => link.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    const sameReading = await monitorReading(page, rows.nth(23))
-    if (selection === 'language') await chooseLanguage(page, 'EN', 'HU')
-    else await chooseTranslation(page, /Einheitsübersetzung/)
-    const path = selection === 'language' ? '/hu/SZIT/search' : '/en/EU/search'
+    const query = { q: 'love', translations: 'ESV', prefix: '0' }
+    await page.goto(english + '/search?q=love&translations=ESV&prefix=0')
+    await page.getByRole('button', { name: 'Load more' }).click()
+    await change(page)
     await expectRoute(page, path, query)
-    await expect(rows).toHaveCount(30)
-    await sameReading()
+    await expect(page.getByRole('searchbox')).toHaveValue(query.q)
+    const wholeWords = languageChange ? 'Csak teljes szavak' : 'Whole words only'
+    await expect(page.getByRole('checkbox', { name: wholeWords })).toBeChecked()
+    const rows = page
+      .getByRole('main')
+      .getByTitle(languageChange ? 'Ugrás a törzsszöveghez' : 'Jump to main text')
+    await expect(rows.first()).toContainText('(ESV)')
+    await expect(rows.filter({ hasNotText: '(ESV)' })).toHaveCount(0)
   })
 }
 

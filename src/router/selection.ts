@@ -9,7 +9,7 @@ export function selectionLocation(route: CurrentRoute, language: string, transla
     return {
       name: 'search',
       params: { language, translation },
-      query: { ...query, verse: undefined, page: undefined }
+      query: { ...query, verse: undefined }
     }
   }
 

@@ -77,12 +77,13 @@ test(
   'Q06 Q15 S03 | the two inputs remain independent until quick search is submitted',
   { tag: '@mobile' },
   async ({ page }) => {
-    const initial = search + '?q=love&prefix=0&page=2'
+    const initial = search + '?q=love&prefix=0'
     await page.goto(initial)
     const full = page.getByRole('searchbox')
     const quick = page.getByRole('combobox', { name: 'Quick search' })
     const popup = page.getByRole('dialog')
     await expect(full).toHaveValue('love')
+    await page.getByRole('button', { name: 'Load more' }).click()
     await quick.fill('John 3,16')
     await expect(popup.getByText('1 result', { exact: true })).toBeVisible()
     await expect(full).toHaveValue('love')
