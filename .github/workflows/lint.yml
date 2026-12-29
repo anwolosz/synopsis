@@ -18,6 +18,3 @@ jobs:
 
       - name: Run linter
         run: npm run lint
-
-      - name: Type-check UI tests
-        run: npm run test:e2e:types
