@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:5173'
+const port = 5279
+const baseURL = `http://127.0.0.1:${port}`
 const desktopViewport = { width: 1440, height: 900 }
 const mobileOnly = '**/mobile.spec.ts'
 const chromiumOnly = '**/clipboard.spec.ts'
@@ -44,8 +45,8 @@ export default defineConfig({
     }
   ],
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
+    command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
-    reuseExistingServer: true
+    reuseExistingServer: false
   }
 })
