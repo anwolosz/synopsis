@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = 'http://127.0.0.1:5173'
+const desktopViewport = { width: 1440, height: 900 }
 const mobileOnly = '**/mobile.spec.ts'
 const chromiumOnly = '**/clipboard.spec.ts'
 
@@ -21,16 +22,20 @@ export default defineConfig({
     trace: 'retain-on-failure'
   },
   projects: [
-    { name: 'chromium', testIgnore: mobileOnly, use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      testIgnore: mobileOnly,
+      use: { ...devices['Desktop Chrome'], viewport: desktopViewport }
+    },
     {
       name: 'firefox',
       testIgnore: [mobileOnly, chromiumOnly],
-      use: { ...devices['Desktop Firefox'] }
+      use: { ...devices['Desktop Firefox'], viewport: desktopViewport }
     },
     {
       name: 'webkit',
       testIgnore: [mobileOnly, chromiumOnly],
-      use: { ...devices['Desktop Safari'] }
+      use: { ...devices['Desktop Safari'], viewport: desktopViewport }
     },
     {
       name: 'mobile-chromium',

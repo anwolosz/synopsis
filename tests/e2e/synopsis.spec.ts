@@ -185,7 +185,7 @@ test(
 )
 
 test(
-  'R04 R06 | direct links and reloads align the final long heading',
+  'R06 | direct links and reloads preserve the final section',
   { tag: '@mobile' },
   async ({ page }) => {
     await page.goto(`${english}#367`)

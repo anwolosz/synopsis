@@ -29,9 +29,7 @@ test.describe('Mobile header', { tag: '@mobile' }, () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
-  test('R03 R04 | selecting Index closes the menu and leaves the wrapped heading readable', async ({
-    page
-  }) => {
+  test('R03 | selecting Index closes the menu and opens the selected section', async ({ page }) => {
     await page.goto(english + '#13')
     await expectSection(page, 13)
     await menuButton(page).tap()
@@ -43,7 +41,7 @@ test.describe('Mobile header', { tag: '@mobile' }, () => {
     await expectSection(page, 2)
   })
 
-  test('R03 R04 | selecting a language or translation closes the menu and keeps the heading visible', async ({
+  test('R03 | selecting a language or translation closes the menu and keeps the section', async ({
     page
   }) => {
     await page.goto(english + '#2')

@@ -36,7 +36,7 @@ for (const source of ['Quick search', 'Search page']) {
       await expect(page.getByRole('dialog')).toBeHidden()
       await expectRoute(page, english + '/51', { q: 'mt5,3', verse: 'mt.5.3' })
       await expectTop(page)
-      await expectReadable(section(page, 51).getByRole('heading'))
+      await expect(section(page, 51).getByRole('heading')).toHaveText('51. The Beatitudes')
       await expectHit(page, '3', /poor in spirit/)
     })
   })

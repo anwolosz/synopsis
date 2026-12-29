@@ -59,7 +59,7 @@ test(
 )
 
 for (const id of [9, 11]) {
-  test(`C07 C09 | daily reading for section ${id} opens its own heading`, async ({ page }) => {
+  test(`C07 C09 | daily reading opens section ${id} in the synopsis`, async ({ page }) => {
     await page.goto(english + '/calendar/2026-12-30')
     await expectDay(page, '2026-12-30', [9, 11])
     await section(page, id).getByTitle('Open in Synopsis').click()

@@ -20,14 +20,6 @@ provide(searchHighlights, highlights)
 
 // Translations are replaced as a whole. Their individual verses are read-only.
 const synopsis = computed(() => toRaw(store.currentSynopsis))
-
-// Lay out the destination part and its predecessor so nearby sections above
-// the heading have their real heights when the router scrolls to it.
-const destinationPartIndex = computed(() => {
-  if (!route.hash || route.query.verse) return -1
-  const id = route.hash.slice(1)
-  return synopsis.value.parts.findIndex(part => part.sections.some(section => section.id === id))
-})
 </script>
 
 <template>
@@ -37,11 +29,6 @@ const destinationPartIndex = computed(() => {
     <h1 class="text-center display-1">{{ synopsis.heading }}</h1>
     <h2 class="text-center fs-6">{{ synopsis.subheading }}</h2>
     <!-- A part's title changes with the translation. Its first section stays the same. -->
-    <Part
-      v-for="(part, index) in synopsis.parts"
-      :key="part.sections[0].id"
-      :part="part"
-      :defer-layout="index < destinationPartIndex - 1 || index > destinationPartIndex"
-    />
+    <Part v-for="part in synopsis.parts" :key="part.sections[0].id" :part="part" />
   </template>
 </template>

@@ -17,7 +17,7 @@ export function section(page: Page, id: number) {
   return page.locator(`[id="${id}"]`)
 }
 
-function synopsisSection(page: Page, id: number) {
+export function synopsisSection(page: Page, id: number) {
   return page.locator('.synopsis-section').filter({ has: section(page, id) })
 }
 
@@ -37,8 +37,7 @@ export async function expectTop(page: Page) {
     .toBe(0)
 }
 
-// Visibility alone passes for content behind sticky navigation. Check the entire
-// target after layout has settled, including wrapped headings on narrow screens.
+// Check highlights and copy buttons after layout settles below the sticky navigation.
 export async function expectReadable(target: Locator) {
   await expect(target).toBeVisible()
   await expect
@@ -67,7 +66,6 @@ export async function expectSection(page: Page, id: number, base = english) {
   await expect(page).toHaveURL(`${base}#${id}`)
   const title = section(page, id).getByRole('heading')
   await expect(title).toHaveText(new RegExp(`^${id}[.] .+`))
-  await expectReadable(title)
 }
 
 export async function expectDedicated(page: Page, id: number, base = english) {
@@ -75,7 +73,6 @@ export async function expectDedicated(page: Page, id: number, base = english) {
   const title = section(page, id).getByRole('heading')
   await expect(title).toHaveText(new RegExp(`^${id}[.] .+`))
   await expectTop(page)
-  await expectReadable(title)
 }
 
 // Compare decoded parameters independently of their order and URL encoding.

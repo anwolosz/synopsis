@@ -40,16 +40,14 @@ function defaultLanguage() {
 
 function scrollToPassage(to: RouteLocationNormalized) {
   const verse = to.query.verse ? document.querySelector('[data-search-target]') : null
-  if (!verse) {
-    document.getElementById(to.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
-    return
-  }
+  const target = verse ?? document.getElementById(to.hash.slice(1))
+  if (!target) return
 
-  const align = () => verse.scrollIntoView({ block: 'center', behavior: 'instant' })
+  const align = () => target.scrollIntoView({ block: verse ? 'center' : 'start', behavior: 'instant' })
   align()
 
-  // Verse links still use estimated section heights. Keep the highlight centered
-  // until a full frame passes without a change in page height.
+  // Nearby sections replace their estimated heights after the jump. Keep the
+  // passage aligned until a full frame passes without a change in page height.
   let frame = 0
   new ResizeObserver((_, observer) => {
     if (router.currentRoute.value !== to) return observer.disconnect()

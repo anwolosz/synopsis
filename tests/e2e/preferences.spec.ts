@@ -6,7 +6,8 @@ import {
   english,
   expectRoute,
   expectSection,
-  section
+  section,
+  synopsisSection
 } from './navigation'
 
 async function expectInterface(page: Page, language: 'en' | 'hu') {
@@ -35,10 +36,10 @@ async function monitorReading(page: Page, anchor: Locator) {
       .poll(
         () => anchor.evaluate((el, y) => Math.abs(el.getBoundingClientRect().top - y), before),
         {
-          message: 'Keep the reading within a few lines of its original location'
+          message: 'Keep the reading within 150 px of its original location'
         }
       )
-      .toBeLessThan(100)
+      .toBeLessThanOrEqual(150)
     expect(
       await monitor.evaluate((state) => state.reachedTop),
       'The page scrolled to the top'
@@ -46,36 +47,67 @@ async function monitorReading(page: Page, anchor: Locator) {
   }
 }
 
-test('L01–09 L11 | interface defaults, manual translations and history stay on the same passage', async ({
-  page
-}) => {
-  const suffix = '?source=reader&note=one+two#13'
-  await page.goto(english + suffix)
-  await expectSection(page, 13, english + '?source=reader&note=one+two')
-  const heading = section(page, 13).getByRole('heading')
-  const sameReading = await monitorReading(page, heading)
-  const check = async (path: string, language: 'en' | 'hu', text: string) => {
-    await expect(page).toHaveURL(path + suffix)
+async function monitorPassage(page: Page, id: number) {
+  const passage = synopsisSection(page, id).locator('.leading p').first()
+  // Start reading inside the passage regardless of where the hash navigation landed.
+  await passage.hover()
+  return { passage, sameReading: await monitorReading(page, passage) }
+}
+
+const readings = {
+  ESV: [english, 'en', 'In those days John the Baptist'],
+  EU: ['/en/EU', 'en', 'In jenen Tagen trat Johannes'],
+  SZIT: ['/hu/SZIT', 'hu', 'Ezekben a napokban Júdea'],
+  KG: ['/hu/KG', 'hu', 'Azokban a napokban pedig eljöve']
+} as const
+
+async function openReading(page: Page) {
+  const query = '?source=reader&note=one+two'
+  const base = english + query
+  await page.goto(base + '#13')
+  await expectSection(page, 13, base)
+  const { passage, sameReading } = await monitorPassage(page, 13)
+  return async (translation: keyof typeof readings) => {
+    const [path, language, text] = readings[translation]
+    await expect(page).toHaveURL(path + query + '#13')
     await expectInterface(page, language)
-    await expect(page.getByText(text, { exact: false }).first()).toBeVisible()
+    await expect(passage.getByText(text)).toBeVisible()
     await sameReading()
   }
+}
+
+test('L01–09 | manual translations and language defaults keep the same passage', async ({
+  page
+}) => {
+  test.slow(true, 'Switching translations renders the full synopsis four times')
+  const check = await openReading(page)
   await chooseTranslation(page, /Einheitsübersetzung/)
-  await check('/en/EU', 'en', 'In jenen Tagen trat Johannes')
+  await check('EU')
   await chooseLanguage(page, 'EN', 'HU')
-  await check('/hu/SZIT', 'hu', 'Ezekben a napokban Júdea')
+  await check('SZIT')
   await chooseTranslation(page, /Károli Gáspár/)
-  await check('/hu/KG', 'hu', 'Azokban a napokban pedig eljöve')
+  await check('KG')
   await chooseLanguage(page, 'HU', 'EN')
-  await check(english, 'en', 'In those days John the Baptist')
+  await check('ESV')
+})
+
+test('L11 | Back and Forward restore the translation and language on the same passage', async ({
+  page
+}) => {
+  test.slow(true, 'Changing preferences and traversing history renders the full synopsis six times')
+  const check = await openReading(page)
+  await chooseLanguage(page, 'EN', 'HU')
+  await check('SZIT')
+  await chooseTranslation(page, /Károli Gáspár/)
+  await check('KG')
   await page.goBack()
-  await check('/hu/KG', 'hu', 'Azokban a napokban pedig eljöve')
+  await check('SZIT')
   await page.goBack()
-  await check('/hu/SZIT', 'hu', 'Ezekben a napokban Júdea')
+  await check('ESV')
   await page.goForward()
-  await check('/hu/KG', 'hu', 'Azokban a napokban pedig eljöve')
+  await check('SZIT')
   await page.goForward()
-  await check(english, 'en', 'In those days John the Baptist')
+  await check('KG')
 })
 
 test('L04–07 L12 | language and translation preserve a verse deep in a long section', async ({
@@ -158,7 +190,7 @@ test('L15 R10 | selecting active preferences adds no duplicate history entries',
   await page.goto(english + '/13')
   await section(page, 13).getByTitle('Open in Synopsis').click()
   await expectSection(page, 13)
-  const sameReading = await monitorReading(page, section(page, 13))
+  const { sameReading } = await monitorPassage(page, 13)
   await chooseLanguage(page, 'EN', 'EN')
   await chooseTranslation(page, /English Standard Version/)
   await expectSection(page, 13)

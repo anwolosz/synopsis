@@ -28,26 +28,28 @@ for (const [label, path, title] of [
   })
 }
 
-test('H10 H11 | internal links open their own pages and history restores the previous route', async ({
+test('H10 H11 | internal links and header navigation preserve About and Index history', async ({
   page
 }) => {
+  const nav = page.getByRole('navigation')
+  const about = page.getByRole('heading', { level: 1, name: 'About', exact: true })
   await page.goto('/en/contact')
   await page.getByRole('paragraph').getByRole('link', { name: 'Sources' }).click()
   await expect(page).toHaveURL('/en/sources')
   await expectTop(page)
-  await page.getByRole('link', { name: 'About', exact: true }).click()
+  await nav.getByRole('link', { name: 'About', exact: true }).click()
   await expect(page).toHaveURL('/en/about')
-  await page
-    .getByRole('listitem')
-    .filter({ hasText: 'Body texts:' })
-    .getByRole('link', { name: 'Index' })
-    .click()
+  await expect(about).toBeVisible()
+  await expectTop(page)
+  await nav.getByRole('link', { name: 'Index', exact: true }).click()
   await expect(page).toHaveURL(english + '/index')
   await expectTop(page)
   await page.goBack()
   await expect(page).toHaveURL('/en/about')
+  await expect(about).toBeVisible()
   await page.goForward()
   await expect(page).toHaveURL(english + '/index')
+  await expect(page.getByRole('heading', { level: 1, name: 'Index', exact: true })).toBeVisible()
 })
 
 for (const id of [1, 19, 367]) {
