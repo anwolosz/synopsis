@@ -1,0 +1,84 @@
+import { expect, type Locator, type Page } from '@playwright/test'
+
+export const english = '/en/ESV'
+
+export function section(page: Page, id: number) {
+  return page.locator(`[id="${id}"]`)
+}
+
+export function citation(page: Page, id: number, reference: string) {
+  return page
+    .locator('.synopsis-section')
+    .filter({ has: section(page, id) })
+    .locator('.card-header')
+    .filter({ hasText: reference })
+}
+
+export async function expectTop(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY), {
+      message: 'Page should start at the top'
+    })
+    .toBe(0)
+}
+
+// Visibility alone passes for content behind sticky navigation. Check the entire
+// target after layout has settled, including wrapped headings on narrow screens.
+export async function expectReadable(target: Locator) {
+  await expect(target).toBeVisible()
+  await expect
+    .poll(
+      () =>
+        target.evaluate(async (element) => {
+          const header = document.querySelector('nav')!
+          const frame = () => new Promise(requestAnimationFrame)
+          const start = element.getBoundingClientRect().top
+          await frame()
+          await frame()
+          const { top, bottom, left, right } = element.getBoundingClientRect()
+          const gap = top - header.getBoundingClientRect().bottom
+          return {
+            stable: Math.abs(top - start) < 1,
+            belowHeader: gap >= 0,
+            inViewport: bottom <= innerHeight && left >= 0 && right <= innerWidth
+          }
+        }),
+      { message: `Expected ${target} to be readable below the navigation bar` }
+    )
+    .toEqual({ stable: true, belowHeader: true, inViewport: true })
+}
+
+export async function expectSection(page: Page, id: number, base = english) {
+  await expect(page).toHaveURL(`${base}#${id}`)
+  const title = section(page, id).getByRole('heading')
+  await expect(title).toHaveText(new RegExp(`^${id}[.] .+`))
+  await expectReadable(title)
+}
+
+export async function expectDedicated(page: Page, id: number, base = english) {
+  await expect(page).toHaveURL(`${base}/${id}`)
+  const title = section(page, id).getByRole('heading')
+  await expect(title).toHaveText(new RegExp(`^${id}[.] .+`))
+  await expectTop(page)
+  await expectReadable(title)
+}
+
+// Compare decoded parameters independently of their order and URL encoding.
+export async function expectRoute(page: Page, path: string, query: Record<string, string>) {
+  await expect(page).toHaveURL((url) => url.pathname + url.hash === path)
+  await expect
+    .poll(() => [...new URL(page.url()).searchParams].sort())
+    .toEqual(Object.entries(query).sort())
+}
+
+export async function chooseLanguage(page: Page, current: 'EN' | 'HU', next: 'EN' | 'HU') {
+  const nav = page.getByRole('navigation')
+  await nav.getByRole('button', { name: current, exact: true }).click()
+  await nav.locator('.dropdown-menu').getByRole('button', { name: next, exact: true }).click()
+}
+
+export async function chooseTranslation(page: Page, name: RegExp) {
+  const nav = page.getByRole('navigation')
+  await nav.getByRole('button', { name: /^(Translations|Fordítások)$/ }).click()
+  await nav.getByRole('button', { name }).click()
+}

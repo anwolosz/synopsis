@@ -37,3 +37,18 @@ npm run build
 ```sh
 npm run lint
 ```
+
+## Tests
+
+### Python
+
+```sh
+./tests/test.sh
+```
+
+### Frontend
+
+```sh
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
