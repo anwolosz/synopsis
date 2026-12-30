@@ -1,6 +1,7 @@
 import { test, expect } from './fixtures'
 import {
   citation,
+  citationCell,
   english,
   expectDedicated,
   expectSection,
@@ -76,6 +77,38 @@ for (const verse of [15, 19]) {
     await expect(citation(page, 363, 'Mark 16,9-20')).toBeVisible()
   })
 }
+
+test(
+  'M19 | three Matthew citations share one cell in reading order',
+  { tag: '@mobile' },
+  async ({ page }) => {
+    await page.goto(english + '#142')
+    const cards = citationCell(page, 142, 'Matthew 10,1').locator('.citation:visible')
+    await expect(cards).toHaveCount(3)
+    await expect(cards.locator('.citation-header')).toHaveText([
+      'Matthew 10,1',
+      'Matthew 10,7-11',
+      'Matthew 10,14'
+    ])
+  }
+)
+
+test('M20 | stacked John citations keep their own compass and arrows', async ({ page }) => {
+  await page.goto(english + '#158')
+  const cell = citationCell(page, 158, 'John 6,66')
+  const parallel = cell.locator('.secondary .citation-header')
+  const main = cell.locator('.leading .citation-header')
+  await expect(parallel).toHaveText('John 6,66')
+  await expect(main).toHaveText('John 6,67-71')
+  await expect(main.getByTitle('Previous main text')).toHaveAttribute('href', english + '#157')
+
+  await parallel.getByTitle('Jump to main text').click()
+  await expectSection(page, 157)
+  await page.goBack()
+  await expectSection(page, 158)
+  await main.getByTitle('Next main text').click()
+  await expectSection(page, 238)
+})
 
 test('M08 M17 | keyboard navigation and history survive long jumps', async ({ page }) => {
   await page.goto(english)

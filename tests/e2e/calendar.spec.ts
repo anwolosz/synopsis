@@ -69,6 +69,16 @@ for (const id of [9, 11]) {
   })
 }
 
+test('C11 | Daily Gospel highlights only the requested verses in a stacked citation', async ({
+  page
+}) => {
+  await page.goto(english + '/calendar/2024-03-02')
+  await expectDay(page, '2024-03-02', [158])
+  await expect(page.locator('.citation .bg-warning-subtle sup')).toHaveText([
+    '67', '68', '69', '70', '71'
+  ])
+})
+
 test('L14 | translation and language switches retain the selected date and readings', async ({
   page
 }) => {

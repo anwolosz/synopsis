@@ -13,7 +13,8 @@ export async function setupCalendar(page: Page) {
       '2027-01-01': ['lk', '2', '16', '21'],
       '2024-02-28': ['mt', '1', '2', '4'],
       '2024-02-29': ['mk', '1', '2', '6'],
-      '2024-03-01': ['jn', '3', '16', '17']
+      '2024-03-01': ['jn', '3', '16', '17'],
+      '2024-03-02': ['jn', '6', '67', '71']
     }
     const reading = date && readings[date]
     if (!reading) return route.fulfill({ status: 404 })

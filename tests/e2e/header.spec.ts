@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures'
 import {
   english,
@@ -52,14 +53,18 @@ test('H10 H11 | internal links and header navigation preserve About and Index hi
   await expect(page.getByRole('heading', { level: 1, name: 'Index', exact: true })).toBeVisible()
 })
 
+function indexRow(page: Page, id: number) {
+  return page.getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: String(id), exact: true })
+  })
+}
+
 for (const id of [1, 19, 367]) {
   test(`I01 I02 I04 | Index number and title for ${id} open distinct destinations`, async ({
     page
   }) => {
     await page.goto(english + '/index')
-    const row = page.getByRole('row').filter({
-      has: page.getByRole('rowheader', { name: String(id), exact: true })
-    })
+    const row = indexRow(page, id)
     await row.getByRole('link', { name: String(id), exact: true }).click()
     await expectSection(page, id)
     await page.goBack()
@@ -70,6 +75,17 @@ for (const id of [1, 19, 367]) {
     await expectDedicated(page, id)
   })
 }
+
+test('I07 | Index combines stacked references and keeps their individual formatting', async ({
+  page
+}) => {
+  await page.goto(english + '/index')
+  await expect(indexRow(page, 119).getByText('16,1-2a.4', { exact: true })).toBeVisible()
+  await expect(indexRow(page, 142).getByText('10,1.7-11.14', { exact: true })).toBeVisible()
+  const john = indexRow(page, 158).getByText('6,66.67-71', { exact: true })
+  await expect(john.locator('.text-body-secondary')).toHaveText('6,66')
+  await expect(john.locator('.fw-bold')).toHaveText('.67-71')
+})
 
 test('I05 | Index links use the newly selected translation', async ({ page }) => {
   await page.goto(english + '/index')

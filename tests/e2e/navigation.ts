@@ -25,6 +25,12 @@ export function citation(page: Page, id: number, reference: string) {
   return synopsisSection(page, id).locator('.citation-header').filter({ hasText: reference })
 }
 
+export function citationCell(page: Page, id: number, reference: string) {
+  return synopsisSection(page, id)
+    .locator('.content > div')
+    .filter({ has: page.getByText(reference, { exact: true }) })
+}
+
 export function leadingCitation(page: Page, id: number, gospel: string) {
   return synopsisSection(page, id).locator('.leading .citation-header').filter({ hasText: gospel })
 }
