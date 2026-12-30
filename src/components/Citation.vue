@@ -84,7 +84,7 @@ export default {
   <div class="citation mb-2 border rounded-1" :class="{
     'leading bg-body-tertiary border-dark': citation.leading,
     'bg-body-tertiary border-secondary border-opacity-50': !citation.leading && !citation.secondary,
-    'secondary bg-transparent': citation.secondary
+    'secondary bg-body': citation.secondary
   }">
     <div class="citation-header d-flex align-items-center justify-content-between gap-1 ps-2 pe-1 fw-normal lh-sm"
       :class="{ 'rounded-top-1': citation.leading, small: !citation.leading, 'text-body-secondary': citation.secondary }">

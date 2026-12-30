@@ -44,6 +44,21 @@ export default {
 .content {
     --bs-gutter-x: .75rem;
 }
+/* Reserve the overlap below the text so the next card hides both bottom corners. */
+.stack > .citation:not(:last-child) {
+    padding-bottom: .5rem;
+    margin-bottom: -.5rem !important;
+}
+@media (min-width: 992px) {
+    /* Keep the passages together and let the lower card fill the column. */
+    .stack {
+        grid-auto-rows: auto 1fr;
+    }
+    /* Keep corresponding cards aligned when two columns share a stack. */
+    .content:has(.stack ~ .stack) > .stack {
+        grid-auto-rows: 1fr;
+    }
+}
 </style>
 
 <template>
@@ -65,7 +80,8 @@ export default {
 
     <template v-for="(_, row) in section.mt" :key="row">
         <div class="row content mx-3">
-            <div class="col-lg-3 col-md-12 d-grid" v-for="evangelist in evangelists" :key="evangelist">
+            <div class="col-lg-3 col-md-12 d-grid" v-for="evangelist in evangelists" :key="evangelist"
+                :class="{ stack: section[evangelist][row].length > 1 }">
                 <Citation v-for="(citation, card) in section[evangelist][row]" :key="card"
                     :citation="citation" :evangelist="evangelist"
                     :in-synopsis="inSynopsis" :section-id="id" />
