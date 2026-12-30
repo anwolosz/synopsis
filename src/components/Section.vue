@@ -4,7 +4,7 @@ import FunctionButtons from '@/components/FunctionButtons.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import type { PropType } from 'vue'
 import type { SectionScheme } from '@/interfaces/synopsisInterface'
-import { books } from '@/utils/gospels'
+import { evangelists } from '@/utils/evangelists'
 import { useSynopsisStore } from "@/stores/SynopsisStore"
 
 export default {
@@ -18,7 +18,7 @@ export default {
     },
     data() {
         return {
-            books,
+            evangelists,
             synopsisStore: useSynopsisStore(),
         }
     },
@@ -65,7 +65,7 @@ export default {
 
     <template v-for="(_, row) in section.mt" :key="row">
         <div class="row content mx-3">
-            <div class="col-lg-3 col-md-12 d-grid" v-for="evangelist in books" :key="evangelist">
+            <div class="col-lg-3 col-md-12 d-grid" v-for="evangelist in evangelists" :key="evangelist">
                 <Citation v-for="(citation, card) in section[evangelist][row]" :key="card"
                     :citation="citation" :evangelist="evangelist"
                     :in-synopsis="inSynopsis" :section-id="id" />

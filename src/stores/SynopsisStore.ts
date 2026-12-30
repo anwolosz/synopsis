@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { leadingCitations, type Book } from '@/utils/gospels'
+import { leadingCitations, type Evangelist } from '@/utils/evangelists'
 import type { SectionScheme, SynopsisScheme } from '@/interfaces/synopsisInterface'
 import type { DictionaryScheme } from '@/interfaces/dictionaryInterface'
 import router from '../router';
@@ -85,7 +85,7 @@ export const useSynopsisStore = defineStore('synopsis', {
                 }
             }
         },
-        formatVerse(evangelist: Book, chapter: string, verse: string, boundary: 'start' | 'end' = 'start'): string {
+        formatVerse(evangelist: Evangelist, chapter: string, verse: string, boundary: 'start' | 'end' = 'start'): string {
             let lastFragment: string | undefined
             for (const part of this.currentSynopsis.parts) {
                 for (const section of part.sections) {

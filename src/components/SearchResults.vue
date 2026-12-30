@@ -38,7 +38,7 @@ const emptyText = computed(() => {
       <div class="d-flex align-items-baseline flex-wrap column-gap-2 mb-1">
         <RouterLink :to="search.passage(hit, query, options)" :title="store.currentDictionary.tooltips.jumpToMainText"
           class="stretched-link text-body text-decoration-none" @click="$emit('select')">
-          <strong>{{ hit.verse.bookName }} {{ hit.verse.chapter }},{{ hit.verse.number }}</strong>
+          <strong>{{ hit.verse.evangelistName }} {{ hit.verse.chapter }},{{ hit.verse.number }}</strong>
           <small class="text-body-secondary fw-bold"> ({{ hit.verse.translation }})</small>
         </RouterLink>
         <RouterLink :to="search.passage(hit, query, options, 'section')" :title="store.currentDictionary.tooltips.openSeparately"

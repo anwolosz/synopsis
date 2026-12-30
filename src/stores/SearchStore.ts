@@ -2,7 +2,7 @@ import { computed, onScopeDispose, ref, shallowRef, toRaw, watch, type ComputedR
 import { defineStore } from 'pinia'
 import { useRoute } from 'vue-router'
 import { useSynopsisStore } from './SynopsisStore'
-import { books } from '@/utils/gospels'
+import { evangelists } from '@/utils/evangelists'
 import type { Highlights, SearchHit, SearchOptions, SearchResults } from '@/utils/search'
 import { translationCodes as translations } from '@/utils/options'
 import { createSearchClient } from '@/utils/searchClient'
@@ -30,7 +30,7 @@ export const useSearchStore = defineStore('search', () => {
   const options = computed<SearchOptions>(() => ({
     translations: selection(route.query.translations, translations),
     preferredTranslation: store.currentTranslation,
-    gospels: selection(route.query.gospel, books),
+    evangelists: selection(route.query.gospel, evangelists),
     mode: route.query.mode === 'any' || route.query.mode === 'phrase' ? route.query.mode : 'all',
     prefix: route.query.prefix !== '0',
     accents: route.query.accents !== '0'
@@ -39,7 +39,7 @@ export const useSearchStore = defineStore('search', () => {
   const selected = computed(() => options.value.translations ?? store.synopses
     .filter(version => version.language === store.currentSynopsis.language)
     .map(version => version.translation))
-  const gospels = computed(() => options.value.gospels ?? [...books])
+  const selectedEvangelists = computed(() => options.value.evangelists ?? [...evangelists])
   const source = computed(() => selected.value.includes(store.currentTranslation)
     ? store.currentSynopsis
     : store.synopses.find(version => version.translation === selected.value[0]) ?? store.currentSynopsis)
@@ -84,7 +84,7 @@ export const useSearchStore = defineStore('search', () => {
       query: {
         q: q.trim() || undefined,
         translations: filters.translations?.length === translations.length ? 'all' : selectedCodes(filters.translations),
-        gospel: filters.gospels?.length === books.length ? undefined : selectedCodes(filters.gospels),
+        gospel: filters.evangelists?.length === evangelists.length ? undefined : selectedCodes(filters.evangelists),
         mode: filters.mode === 'all' ? undefined : filters.mode,
         prefix: filters.prefix === false ? '0' : undefined,
         accents: filters.accents === false ? '0' : undefined
@@ -110,7 +110,7 @@ export const useSearchStore = defineStore('search', () => {
   }
 
   return {
-    labels, query, options, selected, gospels, source, results,
+    labels, query, options, selected, selectedEvangelists, source, results,
     headerOptions, preview, quickResults, location, passage, status
   }
 })
