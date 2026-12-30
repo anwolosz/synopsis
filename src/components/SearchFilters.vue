@@ -5,7 +5,8 @@ import { useRouter } from 'vue-router'
 import { useSynopsisStore } from '@/stores/SynopsisStore'
 import { useSearchStore } from '@/stores/SearchStore'
 import { translationCodes as translations } from '@/utils/options'
-import { books, isQuoted, type Book, type SearchOptions } from '@/utils/search'
+import { evangelists, type Evangelist } from '@/utils/evangelists'
+import { isQuoted, type SearchOptions } from '@/utils/search'
 import SearchFilterGroup from './SearchFilterGroup.vue'
 
 const router = useRouter()
@@ -36,9 +37,9 @@ function toggleTranslations(codes: string[]) {
   apply({ translations: translations.filter(code => codes.includes(code) ? check : selected.value.includes(code)) })
 }
 
-const gospels = computed({
-  get: () => search.gospels,
-  set: (gospels: Book[]) => apply({ gospels })
+const selectedEvangelists = computed({
+  get: () => search.selectedEvangelists,
+  set: (codes: Evangelist[]) => apply({ evangelists: codes })
 })
 
 const quoted = computed(() => isQuoted(query.value))
@@ -85,11 +86,11 @@ function changeMatching(patch: Pick<SearchOptions, 'prefix' | 'accents'>) {
       </div>
     </SearchFilterGroup>
     <SearchFilterGroup id="search-evangelists" :title="labels.evangelists"
-      :selection="{ label: labels.allGospels, count: gospels.length, total: books.length }"
-      @toggle-all="apply({ gospels: gospels.length === books.length ? [] : undefined })">
-      <label v-for="book of books" :key="book" class="form-check small mb-0">
-        <input v-model="gospels" type="checkbox" class="form-check-input" :value="book" />
-        {{ search.source.evangelists[book] }}
+      :selection="{ label: labels.allGospels, count: selectedEvangelists.length, total: evangelists.length }"
+      @toggle-all="apply({ evangelists: selectedEvangelists.length === evangelists.length ? [] : undefined })">
+      <label v-for="evangelist of evangelists" :key="evangelist" class="form-check small mb-0">
+        <input v-model="selectedEvangelists" type="checkbox" class="form-check-input" :value="evangelist" />
+        {{ search.source.evangelists[evangelist] }}
       </label>
     </SearchFilterGroup>
     <SearchFilterGroup id="search-matching" :title="labels.match">

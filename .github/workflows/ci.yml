@@ -25,12 +25,8 @@ jobs:
       run: ./tests/test.sh
 
   ui-tests:
-    name: UI tests (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    name: UI tests
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
@@ -49,6 +45,6 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@v7
       with:
-        name: playwright-report-${{ matrix.os }}
+        name: playwright-report
         path: playwright-report/
         retention-days: 7

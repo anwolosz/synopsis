@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import type { CitationScheme, PartScheme, SectionScheme, SynopsisScheme } from '@/interfaces/synopsisInterface'
+import { leadingCitations, type Evangelist } from '@/utils/evangelists'
+import type { SectionScheme, SynopsisScheme } from '@/interfaces/synopsisInterface'
 import type { DictionaryScheme } from '@/interfaces/dictionaryInterface'
 import router from '../router';
 import { selectionLocation } from '@/router/selection'
@@ -84,30 +85,17 @@ export const useSynopsisStore = defineStore('synopsis', {
                 }
             }
         },
-        formatVerse(evangelist: string, chapter: string, verse: string, boundary: 'start' | 'end' = 'start'): string {
+        formatVerse(evangelist: Evangelist, chapter: string, verse: string, boundary: 'start' | 'end' = 'start'): string {
             let lastFragment: string | undefined
-            for (let i = 0; i < this.currentSynopsis.parts.length; i++) {
-                const part : PartScheme = this.currentSynopsis.parts[i]
-                for (let j = 0; j < part.sections.length; j++) {
-                    const section = part.sections[j][evangelist as keyof SectionScheme] as CitationScheme[]
-                    for (let k = 0; k < section.length; k++)
-                    {
-                        if (section[k]?.leading)
-                        {
-                            const content = section[k].content;
-                            for (let l = 0; l < content.length; l++)
-                            {
-                                if (
-                                    content[l].chapter == chapter  
-                                    && (content[l].verse == verse
-                                    || content[l].verse == verse + 'a'
-                                    || content[l].verse == verse + 'b')
-                                ) {
-                                    if (boundary === 'start' || content[l].verse === verse) {
-                                        return content[l].verse
-                                    }
-                                    lastFragment = content[l].verse
-                                }
+            for (const part of this.currentSynopsis.parts) {
+                for (const section of part.sections) {
+                    for (const citation of leadingCitations(section, evangelist)) {
+                        for (const content of citation.content) {
+                            if (content.chapter !== chapter) continue
+                            if (content.verse === verse) return content.verse
+                            if (content.verse === verse + 'a' || content.verse === verse + 'b') {
+                                if (boundary === 'start') return content.verse
+                                lastFragment = content.verse
                             }
                         }
                     }
@@ -180,10 +168,9 @@ export const useSynopsisStore = defineStore('synopsis', {
                 const  gospel = gospelInfo.gospel
                 const dateGospelSections: string[] = []
                 
-                for (let i = 0; i<gospel.intervals.length; i++)
-                {
-                    gospel.intervals[i].start.verse = this.formatVerse(gospel.evangelist, gospel.intervals[i].start.chapter, gospel.intervals[i].start.verse)
-                    gospel.intervals[i].end.verse = this.formatVerse(gospel.evangelist, gospel.intervals[i].end.chapter, gospel.intervals[i].end.verse, 'end')
+                for (const { start, end } of gospel.intervals) {
+                    start.verse = this.formatVerse(gospel.evangelist, String(start.chapter), String(start.verse))
+                    end.verse = this.formatVerse(gospel.evangelist, String(end.chapter), String(end.verse), 'end')
                 }
                     // TODO: duplicated functions in isInQuote
                     const parseChapterVerse = (chapter: string, verse: string) => {
@@ -211,32 +198,21 @@ export const useSynopsisStore = defineStore('synopsis', {
                     return cv1.letter.localeCompare(cv2.letter);
                 };
             
-                for ( let n = 0 ; n < gospel.intervals.length; n ++)
-                {
-                    for (let i = 0; i < this.currentSynopsis.parts.length; i++) {
-                        const part: PartScheme = this.currentSynopsis.parts[i]
-                        for (let j = 0; j < part.sections.length; j++) {
-                            const section: SectionScheme = part.sections[j]
-                            for (let l = 0; l < section[gospel.evangelist as keyof SectionScheme].length; l++) {
-                                const citation = section[gospel.evangelist as keyof SectionScheme][l] as CitationScheme
-                                if (citation?.leading) {
-                                    for (let m = 0; m < citation.content.length; m++) {
-                                        const content = citation.content[m]
-                                        
-                                        const contentQuote = parseChapterVerse(content.chapter, content.verse);
-                                        const gospelStartQuote = parseChapterVerse(gospel.intervals[n].start.chapter, gospel.intervals[n].start.verse);
-                                        const gospelEndQuote = parseChapterVerse(gospel.intervals[n].end.chapter, gospel.intervals[n].end.verse);
-
-                                        if (
-                                            compareChapterVerses(gospelStartQuote, contentQuote) <= 0 
-                                            && 
-                                            compareChapterVerses(contentQuote, gospelEndQuote) <= 0  
-                                            &&
-                                            !dateGospelSections.includes(section.id)
-                                        ){
-                                            dateGospelSections.push(section.id)
-                                        }
-                                    }
+                for (const { start, end } of gospel.intervals) {
+                    const gospelStartQuote = parseChapterVerse(start.chapter, start.verse)
+                    const gospelEndQuote = parseChapterVerse(end.chapter, end.verse)
+                    for (const part of this.currentSynopsis.parts) {
+                        for (const section of part.sections) {
+                            if (dateGospelSections.includes(section.id)) continue
+                            for (const citation of leadingCitations(section, gospel.evangelist)) {
+                                const inReading = citation.content.some(content => {
+                                    const quote = parseChapterVerse(content.chapter, content.verse)
+                                    return compareChapterVerses(gospelStartQuote, quote) <= 0
+                                        && compareChapterVerses(quote, gospelEndQuote) <= 0
+                                })
+                                if (inReading) {
+                                    dateGospelSections.push(section.id)
+                                    break
                                 }
                             }
                         }

@@ -24,10 +24,11 @@ export interface PartScheme {
 export interface SectionScheme {
     id: string
     section_title: string
-    mt: (CitationScheme | null)[]
-    mk: (CitationScheme | null)[]
-    lk: (CitationScheme | null)[]
-    jn: (CitationScheme | null)[]
+    // Row indices align across Gospels. Each cell holds its cards in reading order, or [].
+    mt: CitationScheme[][]
+    mk: CitationScheme[][]
+    lk: CitationScheme[][]
+    jn: CitationScheme[][]
 }
 
 export interface CitationScheme {

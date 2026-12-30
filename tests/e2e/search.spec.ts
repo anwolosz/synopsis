@@ -42,6 +42,13 @@ for (const source of ['Quick search', 'Search page']) {
   })
 }
 
+test('S16 | search highlights a leading verse in the second card of a stack', async ({ page }) => {
+  await page.goto(search + '?q=John+6,67')
+  await page.getByRole('link', { name: 'John 6,67 (ESV)' }).click()
+  await expectRoute(page, english + '#158', { q: 'John 6,67', verse: 'jn.6.67' })
+  await expectHit(page, '67', /So Jesus said to the twelve/)
+})
+
 test('S06 | different results in the same section target distinct verses', async ({ page }) => {
   await page.goto(search + '?q=mt5,3-12')
   for (const [verse, text] of [

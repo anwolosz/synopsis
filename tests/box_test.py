@@ -7,6 +7,8 @@ from translation import Translation
 
 def test_box_interval_property(translation):
     for box, box_ref in translation.iterate_on_boxes():
+        retrieved = translation.get_box(box_ref)
+        assert retrieved.json is box.json and retrieved.e == box.e, f'Incorrect card address. box_ref={box_ref}'
         length = box.length()
         prev_ref = None
         for index, (bible_ref, _) in enumerate(box.iterate()):

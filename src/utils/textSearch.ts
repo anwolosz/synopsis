@@ -101,7 +101,7 @@ function rankedMatches(terms: string[], options: SearchOptions, selected: Map<st
     const candidates = index.search(terms.join(' '), {
       combineWith: options.mode === 'any' ? 'OR' : 'AND',
       prefix: options.prefix
-    }).map(({ id }) => documents[id]).filter(verse => !options.gospels || options.gospels.includes(verse.book))
+    }).map(({ id }) => documents[id]).filter(verse => !options.evangelists || options.evangelists.includes(verse.evangelist))
 
     const exact = collectMatches(candidates, terms, options, lower)
     if (exact.whole.length || exact.prefixes.length) {
@@ -140,7 +140,7 @@ export function createTextSearch({ documents, languages }: SearchIndexData) {
   return (input: string, options: SearchOptions = {}): TextResults => {
     const query = input.trim()
     const terms = tokenize(query)
-    if (!terms.length || options.gospels?.length === 0) return { hits: [] }
+    if (!terms.length || options.evangelists?.length === 0) return { hits: [] }
 
     const selected = new Map<string, Index>()
     for (const [code, group] of groups) {

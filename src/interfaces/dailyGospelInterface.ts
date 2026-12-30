@@ -1,3 +1,5 @@
+import type { Evangelist } from '@/utils/evangelists'
+
 export interface GospelScheme {
     color: string;
     gospel: QuoteScheme;
@@ -14,7 +16,7 @@ interface QuoteIntervalScheme {
 }
 
 export interface QuoteScheme {
-    evangelist: string,
+    evangelist: Evangelist,
     intervals: QuoteIntervalScheme[]
     start: VerseScheme
     end: VerseScheme

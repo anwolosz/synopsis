@@ -20,7 +20,7 @@ watch(results, () => {
 
 const examples = computed(() => {
   const { evangelists, parts } = source.value
-  const text = parts[0].sections[0].jn[0]?.content[0].text
+  const text = parts[0].sections[0].jn[0][0]?.content[0].text
   const phrase = text?.split(/\s+/).slice(0, 3).join(' ')
   return [evangelists.jn + ' 3,16', 'mt5,3-12', phrase ? '"' + phrase + '"' : evangelists.jn]
 })
@@ -42,7 +42,7 @@ const examples = computed(() => {
         <SearchFilters id="search-filters" class="collapse d-md-block" />
       </aside>
       <div>
-        <p v-if="!search.selected.length || !search.gospels.length" class="text-body-secondary py-3">{{ labels.selectSources }}</p>
+        <p v-if="!search.selected.length || !search.selectedEvangelists.length" class="text-body-secondary py-3">{{ labels.selectSources }}</p>
         <p v-else-if="results.failed" class="text-body-secondary py-3" role="alert">{{ labels.failed }}</p>
         <div v-else-if="!query" class="py-3">
           <p class="text-body-secondary">{{ labels.examples }}</p>

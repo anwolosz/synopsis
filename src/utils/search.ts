@@ -1,12 +1,11 @@
 import type { ContentScheme, SectionScheme, SynopsisScheme } from '@/interfaces/synopsisInterface'
+import { evangelists, leadingCitations, type Evangelist } from './evangelists'
 
-export const books = ['mt', 'mk', 'lk', 'jn'] as const
-export type Book = typeof books[number]
 export interface SearchOptions {
   // Only an omitted selection follows the preferred translation's language.
   translations?: string[]
   preferredTranslation?: string
-  gospels?: Book[]
+  evangelists?: Evangelist[]
   mode?: 'all' | 'any' | 'phrase'
   prefix?: boolean
   accents?: boolean
@@ -26,8 +25,8 @@ interface Fragment {
 interface Verse {
   id: string
   translation: string
-  bookName: string
-  book: Book
+  evangelistName: string
+  evangelist: Evangelist
   chapter: number
   number: number
   text: string
@@ -55,7 +54,7 @@ export interface SearchResults {
 export interface SearchDocument {
   id: number
   translation: string
-  book: Book
+  evangelist: Evangelist
   text: string
 }
 
@@ -81,23 +80,22 @@ export const fold = (word: string) => lower(word).normalize('NFD').replace(/\p{M
 export const isQuoted = (query: string) => /^["„“].*["”]$/u.test(query)
 
 function compareVerses(a: Verse, b: Verse) {
-  return books.indexOf(a.book) - books.indexOf(b.book) || a.chapter - b.chapter || a.number - b.number
+  return evangelists.indexOf(a.evangelist) - evangelists.indexOf(b.evangelist) || a.chapter - b.chapter || a.number - b.number
 }
 
 function collectVerses(synopsis: SynopsisScheme) {
   const verses = new Map<string, Verse>()
   for (const section of synopsis.parts.flatMap(part => part.sections)) {
-    for (const book of books) {
-      for (const card of section[book]) {
-        if (!card?.leading) continue
+    for (const evangelist of evangelists) {
+      for (const card of leadingCitations(section, evangelist)) {
         for (const source of card.content) {
           const chapter = Number(source.chapter)
           const number = parseInt(source.verse, 10)
-          const id = [book, chapter, number].join('.')
+          const id = [evangelist, chapter, number].join('.')
           if (!verses.has(id)) {
             verses.set(id, {
-              id, book, chapter, number, translation: synopsis.translation,
-              bookName: synopsis.evangelists[book], text: '', fragments: []
+              id, evangelist, chapter, number, translation: synopsis.translation,
+              evangelistName: synopsis.evangelists[evangelist], text: '', fragments: []
             })
           }
           verses.get(id)!.fragments.push({ source, section, offset: 0 })
@@ -117,11 +115,11 @@ function collectVerses(synopsis: SynopsisScheme) {
   return verses
 }
 
-function lookupReference(ref: RegExpMatchArray, book: Book, verses: Map<string, Verse>): SearchResults {
+function lookupReference(ref: RegExpMatchArray, evangelist: Evangelist, verses: Map<string, Verse>): SearchResults {
   const [, , chapter, number, suffix, endChapter, endNumber, endSuffix] = ref
   const empty = { reference: true, hits: [] }
-  const first = verses.get([book, +chapter, Number(number || 1)].join('.'))
-  const last = number ? verses.get([book, Number(endChapter || chapter), Number(endNumber || number)].join('.')) : undefined
+  const first = verses.get([evangelist, +chapter, Number(number || 1)].join('.'))
+  const last = number ? verses.get([evangelist, Number(endChapter || chapter), Number(endNumber || number)].join('.')) : undefined
   if (!first || (number && !last)) return empty
   const begin = first.fragments.find(part => !suffix || part.source.verse.endsWith(suffix))
   const stop = endNumber ? endSuffix : suffix
@@ -129,7 +127,7 @@ function lookupReference(ref: RegExpMatchArray, book: Book, verses: Map<string, 
   if (!begin || (last && !end)) return empty
   const hits: SearchHit[] = []
   for (const verse of verses.values()) {
-    if (verse.book !== book || compareVerses(verse, first) < 0) continue
+    if (verse.evangelist !== evangelist || compareVerses(verse, first) < 0) continue
     if (last ? compareVerses(verse, last) > 0 : verse.chapter !== first.chapter) continue
     const target = verse === first ? begin : verse.fragments[0]
     const until = verse === last && end ? end.offset + (end.source.text?.length ?? 0) : verse.text.length
@@ -155,15 +153,15 @@ export function createCatalog(synopses: SynopsisScheme[]) {
   function reference(input: string, options: SearchOptions = {}): SearchResults | undefined {
     const ref = fold(input.trim()).match(/^([\p{L}]+)\.?\s*(\d+)(?:\s*[:,]\s*(\d+)([ab]?)(?:\s*[-–—]\s*(?:(\d+)\s*[:,]\s*)?(\d+)([ab]?))?)?$/u)
     if (!ref) return
-    // Resolve a localized book name once, even if the scope excludes its language.
-    const book = books.find(key => aliases[key].includes(ref[1]) ||
+    // Resolve a localized evangelist name once, even if the scope excludes its language.
+    const evangelist = evangelists.find(key => aliases[key].includes(ref[1]) ||
       synopses.some(synopsis => fold(synopsis.evangelists[key]) === ref[1]))
-    if (!book) return
-    if (options.translations?.length === 0 || (options.gospels && !options.gospels.includes(book))) {
+    if (!evangelist) return
+    if (options.translations?.length === 0 || (options.evangelists && !options.evangelists.includes(evangelist))) {
       return { hits: [], reference: true, filtered: true }
     }
     const results = versions.filter(v => included(v.translation, options, languages))
-      .map(v => lookupReference(ref, book, v.verses))
+      .map(v => lookupReference(ref, evangelist, v.verses))
     const hits = results.flatMap(result => result.hits)
     const preferred = (hit: SearchHit) => Number(hit.verse.translation === options.preferredTranslation)
     hits.sort((a, b) => compareVerses(a.verse, b.verse) || preferred(b) - preferred(a))
@@ -171,7 +169,7 @@ export function createCatalog(synopses: SynopsisScheme[]) {
   }
 
   function indexData(): SearchIndexData {
-    const documents = verses.map(({ translation, book, text }, id) => ({ id, translation, book, text }))
+    const documents = verses.map(({ translation, evangelist, text }, id) => ({ id, translation, evangelist, text }))
     return { documents, languages }
   }
 
